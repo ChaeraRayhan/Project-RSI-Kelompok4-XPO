@@ -1,6 +1,12 @@
 import { AuthLink } from '../components/AuthLink'
+import { CardGridSkeleton } from '../components/CardGridSkeleton'
 import { FloatingWhatsAppButton } from '../components/FloatingWhatsAppButton'
 import { Icon } from '../components/Icon'
+import { CountUp } from '../components/motion/CountUp'
+import { Parallax } from '../components/motion/Parallax'
+import { Reveal } from '../components/motion/Reveal'
+import { WordReveal } from '../components/motion/WordReveal'
+import { Photo } from '../components/Photo'
 import { PortfolioCard } from '../components/PortfolioCard'
 import { useApiData } from '../hooks/useApiData'
 import { portfolioApi } from '../lib/api'
@@ -87,18 +93,10 @@ export function HomePage() {
     <div className="flex w-full flex-col">
       {/* Hero */}
       <section className="relative w-full overflow-hidden bg-linear-to-b from-surface-container-low via-background to-background pb-space-xl">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-32 right-1/4 h-96 w-96 rounded-full bg-primary/10 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 -left-20 h-80 w-80 rounded-full bg-secondary-container/20 blur-3xl"
-        />
 
         <div className={`${SECTION_CONTAINER} pt-space-xl`}>
           <div className="grid grid-cols-1 items-center gap-gutter lg:grid-cols-12">
-            <div className="z-10 flex flex-col items-start gap-space-lg lg:col-span-7">
+            <Reveal y={18} delay={0.12} className="z-10 flex flex-col items-start gap-space-lg lg:col-span-7">
               <div className="inline-flex items-center gap-2 rounded-full border border-primary-fixed bg-surface-container-high px-3 py-1.5 font-semibold text-primary">
                 <Icon name="verified" className="text-[18px]" />
                 <span className="text-label-sm tracking-wider uppercase">
@@ -107,10 +105,10 @@ export function HomePage() {
               </div>
 
               <div className="flex flex-col gap-space-sm">
-                <h1 className="text-display-hero-mobile tracking-tight text-on-surface sm:text-display-hero">
+                <WordReveal as="h1" mode="load" delay={0.25} className="text-display-hero-mobile tracking-tight text-on-surface sm:text-display-hero">
                   Foto terbaik, cerita sepanjang masa –{' '}
                   <span className="text-primary">{SITE.name}</span>
-                </h1>
+                </WordReveal>
                 <p className="max-w-2xl text-body-lg text-on-surface-variant">
                   Pusat cetak foto presisi warna tinggi, pigura custom modern, dan studio dokumentasi
                   profesional untuk setiap momen berharga Anda di Kota Salatiga.
@@ -120,14 +118,14 @@ export function HomePage() {
               <div className="flex flex-wrap items-center gap-space-md pt-space-xs">
                 <AuthLink
                   to={ROUTES.catalog}
-                  className="inline-flex h-12 items-center gap-2 rounded-xl bg-primary px-6 text-label-lg text-on-primary shadow-lg shadow-primary/30 transition-all hover:-translate-y-0.5 hover:bg-primary-container"
+                  className="press inline-flex h-12 items-center gap-2 rounded-xl bg-primary px-6 text-label-lg text-on-primary shadow-lg shadow-primary/30 hover:-translate-y-0.5 hover:bg-primary-container"
                 >
                   <span>Lihat Katalog Layanan</span>
-                  <Icon name="arrow_forward" className="text-[20px]" />
+                  <Icon name="arrow_forward" className="nudge text-[20px]" />
                 </AuthLink>
                 <AuthLink
                   to={ROUTES.printing}
-                  className="inline-flex h-12 items-center gap-2 rounded-xl border border-surface-container-high bg-surface-container-lowest px-6 text-label-lg text-primary shadow-sm transition-colors hover:bg-surface-container-low"
+                  className="press inline-flex h-12 items-center gap-2 rounded-xl border border-surface-container-high bg-surface-container-lowest px-6 text-label-lg text-primary shadow-sm transition-colors hover:bg-surface-container-low"
                 >
                   <Icon name="add_photo_alternate" className="text-[20px]" />
                   <span>Cetak Foto Sekarang</span>
@@ -150,7 +148,7 @@ export function HomePage() {
                   ))}
                 </ul>
               </div>
-            </div>
+            </Reveal>
 
             <div className="relative mt-6 lg:col-span-5 lg:mt-0">
               <div className="relative w-full rounded-2xl border border-surface-container-high bg-surface-container-lowest p-2 shadow-2xl">
@@ -158,22 +156,22 @@ export function HomePage() {
                   <img
                     src={IMAGES.HOME_HERO}
                     alt="Studio Xpress Photo Salatiga"
-                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    className="print-in photo-zoom h-full w-full object-cover"
                   />
-                  <div className="absolute inset-0 flex items-end bg-linear-to-t from-on-surface/90 via-transparent to-transparent p-5">
+                  <div className="absolute inset-0 flex items-start bg-linear-to-b from-on-surface/80 via-on-surface/10 to-transparent p-5">
                     <div className="text-on-primary">
                       <span className="mb-1 inline-block rounded-full bg-primary px-2.5 py-0.5 text-label-sm uppercase">
                         Studio Salatiga
                       </span>
-                      <p className="text-headline-sm">Peralatan Studio Kalibrasi Laboratorium</p>
+                      <p className="text-headline-sm">{SITE.name}</p>
                       <p className="text-body-sm text-primary-fixed">
-                        Kualitas cetak sejati tahan hingga puluhan tahun.
+                        {SITE.addressShort}
                       </p>
                     </div>
                   </div>
                 </div>
 
-                <div className="absolute -bottom-4 -left-2 flex max-w-xs items-center gap-3 rounded-xl border border-surface-container-high bg-surface-container-lowest p-4 shadow-xl sm:-left-4">
+                <Parallax distance={-44} className="absolute -bottom-4 -left-2 flex max-w-xs items-center gap-3 rounded-xl border border-surface-container-high bg-surface-container-lowest p-4 shadow-xl sm:-left-4">
                   <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary text-on-primary shadow-md">
                     <Icon name="speed" className="text-[28px]" />
                   </div>
@@ -183,7 +181,7 @@ export function HomePage() {
                       Pas foto, dokumen ijazah &amp; foto wisuda
                     </p>
                   </div>
-                </div>
+                </Parallax>
               </div>
             </div>
           </div>
@@ -196,7 +194,7 @@ export function HomePage() {
           {STATS.map((stat) => (
             <div key={stat.label} className="flex flex-col items-center">
               <dd className="order-first text-display-hero-mobile tracking-tight text-primary sm:text-display-hero">
-                {stat.value}
+                <CountUp value={stat.value} />
               </dd>
               <dt className="text-label-lg text-on-surface">{stat.label}</dt>
               <dd className="text-body-sm text-on-surface-variant">{stat.note}</dd>
@@ -214,7 +212,7 @@ export function HomePage() {
                 <Icon name="photo_camera_back" className="text-[18px]" />
                 <span>SOLUSI LENGKAP KEBUTUHAN VISUAL</span>
               </div>
-              <h2 className={SECTION_TITLE}>Layanan Kami – Dari Rekaman Momen hingga Cetakan Abadi</h2>
+              <WordReveal mode="scrub" className={SECTION_TITLE}>Layanan Kami – Dari Rekaman Momen hingga Cetakan Abadi</WordReveal>
               <p className="max-w-2xl text-body-lg text-on-surface-variant">
                 Peralatan cetak mutakhir dan keahlian studio mumpuni siap mewujudkan setiap cetak foto,
                 stiker, bingkai, dan souvenir Anda.
@@ -225,24 +223,19 @@ export function HomePage() {
               className="inline-flex shrink-0 items-center gap-1.5 text-label-lg font-semibold text-primary transition-colors hover:text-primary-container"
             >
               <span>Jelajahi Semua Produk</span>
-              <Icon name="arrow_forward" className="text-[18px]" />
+              <Icon name="arrow_forward" className="nudge text-[18px]" />
             </AuthLink>
           </div>
 
-          <ul className="grid grid-cols-1 gap-gutter md:grid-cols-2 lg:grid-cols-3">
+          <Reveal as="ul" className="grid grid-cols-1 gap-gutter md:grid-cols-2 lg:grid-cols-3">
             {SERVICES.map((service) => (
               <li
                 key={service.title}
-                className="group flex flex-col justify-between rounded-2xl border border-surface-container-high bg-surface-container-lowest p-space-md shadow-sm transition-all duration-300 hover:border-primary-fixed hover:shadow-xl"
+                className="lift group flex flex-col justify-between rounded-2xl border border-surface-container-high bg-surface-container-lowest p-space-md shadow-sm hover:border-primary-fixed"
               >
                 <div>
                   <div className="relative mb-space-md h-44 w-full overflow-hidden rounded-xl bg-surface-container-low">
-                    <img
-                      src={service.image}
-                      alt={service.imageAlt}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
+                    <Photo src={service.image} alt={service.imageAlt} />
                     <span
                       className={`absolute top-3 left-3 rounded-full border border-surface-container-high bg-surface-container-lowest/90 px-3 py-1 text-label-sm font-semibold backdrop-blur-md ${
                         service.badgeTone === 'secondary' ? 'text-secondary' : 'text-primary'
@@ -267,12 +260,12 @@ export function HomePage() {
                     className="inline-flex items-center gap-1 text-label-md font-semibold text-on-surface transition-colors group-hover:text-primary"
                   >
                     <span>Detail</span>
-                    <Icon name="chevron_right" className="text-[16px]" />
+                    <Icon name="chevron_right" className="nudge text-[16px]" />
                   </AuthLink>
                 </div>
               </li>
             ))}
-          </ul>
+          </Reveal>
         </div>
       </section>
 
@@ -284,17 +277,17 @@ export function HomePage() {
               <Icon name="workspace_premium" className="text-[18px]" />
               <span>KEUNGGULAN XPRESS PHOTO</span>
             </div>
-            <h2 className={SECTION_TITLE}>Mengapa Memilih Kami? Kualitas Terbaik, Layanan Profesional</h2>
+            <WordReveal mode="scrub" className={SECTION_TITLE}>Mengapa Memilih Kami? Kualitas Terbaik, Layanan Profesional</WordReveal>
             <p className="text-body-lg text-on-surface-variant">
               Komitmen penuh menghadirkan standar mutu laboratorium foto dengan keramahan khas Salatiga.
             </p>
           </div>
 
-          <ul className="grid grid-cols-1 gap-gutter md:grid-cols-2 lg:grid-cols-4">
+          <Reveal as="ul" className="grid grid-cols-1 gap-gutter md:grid-cols-2 lg:grid-cols-4">
             {REASONS.map((reason) => (
               <li
                 key={reason.title}
-                className="flex flex-col items-start gap-space-sm rounded-2xl border border-surface-container-high bg-surface-container-lowest p-space-lg shadow-sm transition-shadow hover:shadow-md"
+                className="lift flex flex-col items-start gap-space-sm rounded-2xl border border-surface-container-high bg-surface-container-lowest p-space-lg shadow-sm"
               >
                 <div
                   className={`flex h-14 w-14 items-center justify-center rounded-2xl ${reason.iconClass}`}
@@ -311,7 +304,7 @@ export function HomePage() {
                 </div>
               </li>
             ))}
-          </ul>
+          </Reveal>
         </div>
       </section>
 
@@ -324,7 +317,7 @@ export function HomePage() {
                 <Icon name="collections" className="text-[18px]" />
                 <span>PORTOFOLIO &amp; HASIL KARYA</span>
               </div>
-              <h2 className={SECTION_TITLE}>Galeri Portofolio Xpress Photo</h2>
+              <WordReveal className={SECTION_TITLE}>Galeri Portofolio Xpress Photo</WordReveal>
               <p className="max-w-2xl text-body-lg text-on-surface-variant">
                 Dokumentasi hasil cetak presisi laboratorium, bingkai custom, dan sesi studio fotografi di
                 Salatiga.
@@ -335,14 +328,14 @@ export function HomePage() {
               className="inline-flex shrink-0 items-center gap-1.5 text-label-lg font-semibold text-primary transition-colors hover:text-primary-container"
             >
               <span>Lihat Semua Portofolio</span>
-              <Icon name="arrow_forward" className="text-[18px]" />
+              <Icon name="arrow_forward" className="nudge text-[18px]" />
             </AuthLink>
           </div>
 
           {gallery.isLoading ? (
-            <p className="py-10 text-center text-body-md text-on-surface-variant">Memuat galeri…</p>
+            <CardGridSkeleton label="Memuat galeri…" className="grid grid-cols-1 gap-gutter md:grid-cols-2 lg:grid-cols-3" imageClassName="aspect-[4/3]" />
           ) : galleryItems.length > 0 ? (
-            <div className="grid grid-cols-1 gap-gutter md:grid-cols-2 lg:grid-cols-3">
+            <Reveal className="grid grid-cols-1 gap-gutter md:grid-cols-2 lg:grid-cols-3">
               {galleryItems.map((portfolio) => (
                 <AuthLink
                   key={portfolio.id}
@@ -353,7 +346,7 @@ export function HomePage() {
                   <PortfolioCard portfolio={portfolio} />
                 </AuthLink>
               ))}
-            </div>
+            </Reveal>
           ) : (
             // Error atau belum ada karya: galeri disembunyikan dengan pesan singkat (Beranda tetap tampil).
             <p className="rounded-2xl bg-surface-container-low/60 py-10 text-center text-body-md text-on-surface-variant">
@@ -367,14 +360,6 @@ export function HomePage() {
       <section className="w-full bg-surface-container-low py-space-xl">
         <div className={SECTION_CONTAINER}>
           <div className="relative overflow-hidden rounded-3xl bg-linear-to-r from-primary to-primary-container p-space-lg text-on-primary shadow-2xl sm:p-space-xl">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-16 -bottom-16 h-80 w-80 rounded-full bg-white/10 blur-2xl"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-24 left-1/3 h-60 w-60 rounded-full bg-secondary-container/20 blur-3xl"
-            />
 
             <div className="relative z-10 grid grid-cols-1 items-center gap-space-lg lg:grid-cols-12">
               <div className="flex flex-col gap-space-sm lg:col-span-8">
@@ -382,9 +367,9 @@ export function HomePage() {
                   <Icon name="shopping_bag" className="text-[16px]" />
                   Pesan Online, Ambil atau Kirim
                 </span>
-                <h2 className="text-headline-lg-mobile text-on-primary sm:text-headline-lg">
+                <WordReveal className="text-headline-lg-mobile text-on-primary sm:text-headline-lg">
                   Siap Mencetak Kenangan Anda?
-                </h2>
+                </WordReveal>
                 <p className="max-w-2xl text-body-lg text-primary-fixed">
                   Pilih produk di Katalog atau unggah foto di Percetakan, bayar lewat QRIS atau transfer,
                   lalu pantau status pesanan Anda langsung dari website.
@@ -393,14 +378,14 @@ export function HomePage() {
               <div className="flex shrink-0 flex-col gap-3 sm:flex-row lg:col-span-4 lg:flex-col">
                 <AuthLink
                   to={ROUTES.printing}
-                  className="inline-flex h-12 items-center justify-center gap-2.5 rounded-xl bg-surface-container-lowest px-6 text-label-lg font-semibold text-primary shadow-md transition-colors hover:bg-surface-container-low"
+                  className="press inline-flex h-12 items-center justify-center gap-2.5 rounded-xl bg-surface-container-lowest px-6 text-label-lg font-semibold text-primary shadow-md transition-colors hover:bg-surface-container-low"
                 >
                   <Icon name="add_photo_alternate" className="text-[22px]" />
                   <span>Cetak Foto Sekarang</span>
                 </AuthLink>
                 <AuthLink
                   to={ROUTES.catalog}
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-white/40 px-6 text-label-lg font-semibold text-on-primary transition-colors hover:bg-white/10"
+                  className="press inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-white/40 px-6 text-label-lg font-semibold text-on-primary transition-colors hover:bg-white/10"
                 >
                   <Icon name="storefront" className="text-[22px]" />
                   <span>Lihat Katalog</span>

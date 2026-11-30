@@ -1,6 +1,7 @@
-import { useEffect, useRef } from 'react'
+import { AnimatePresence } from 'motion/react'
 import { Link } from 'react-router-dom'
 import { Icon } from './Icon'
+import { DialogFrame } from './motion/DialogFrame'
 import { ROUTES, pageLabelOf } from '../lib/navigation'
 
 export type LoginRequiredReason = 'login' | 'forbidden'
@@ -25,49 +26,22 @@ interface LoginRequiredProps {
  * Masuk (→ /login) atau Daftar (→ /registrasi). Dipanggil lewat useLoginPrompt().
  */
 export function LoginRequired({ open, onClose, reason = 'login', redirectTo, action }: LoginRequiredProps) {
-  const panelRef = useRef<HTMLDivElement>(null)
-  const onCloseRef = useRef(onClose)
-  useEffect(() => {
-    onCloseRef.current = onClose
-  }, [onClose])
-
-  useEffect(() => {
-    if (!open) return
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onCloseRef.current()
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    panelRef.current?.focus()
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown)
-      document.body.style.overflow = previousOverflow
-    }
-  }, [open])
-
-  if (!open) return null
-
   const pageLabel = redirectTo ? pageLabelOf(redirectTo) : undefined
   const actionText = action ?? (pageLabel ? `membuka halaman ${pageLabel}` : 'melanjutkan')
   const query = redirectTo ? `?redirect=${encodeURIComponent(redirectTo)}` : ''
   const isForbidden = reason === 'forbidden'
 
   return (
-    <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-inverse-surface/40 p-4 backdrop-blur-md"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose()
-      }}
-    >
-      <div
-        ref={panelRef}
+    <AnimatePresence>
+      {open && (
+      <DialogFrame
+        key="login-required"
+        onClose={onClose}
         role="alertdialog"
-        aria-modal="true"
-        aria-labelledby="login-required-title"
-        aria-describedby="login-required-desc"
-        tabIndex={-1}
-        className="relative w-full max-w-md rounded-2xl border border-surface-container-high/50 bg-surface-container-lowest p-6 text-center shadow-2xl outline-none sm:p-8"
+        labelledBy="login-required-title"
+        describedBy="login-required-desc"
+        backdropClassName="fixed inset-0 z-[70] flex items-center justify-center bg-inverse-surface/40 p-4 backdrop-blur-md"
+        panelClassName="relative w-full max-w-md rounded-2xl border border-surface-container-high/50 bg-surface-container-lowest p-6 text-center shadow-2xl outline-none sm:p-8"
       >
         <button
           type="button"
@@ -105,7 +79,7 @@ export function LoginRequired({ open, onClose, reason = 'login', redirectTo, act
               <Link
                 to={`${ROUTES.login}${query}`}
                 onClick={onClose}
-                className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary-container text-label-lg font-semibold text-on-primary shadow-md transition-all hover:bg-primary"
+                className="press flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary-container text-label-lg font-semibold text-on-primary shadow-md transition-all hover:bg-primary"
               >
                 <Icon name="login" className="text-[18px]" />
                 Masuk
@@ -113,7 +87,7 @@ export function LoginRequired({ open, onClose, reason = 'login', redirectTo, act
               <Link
                 to={ROUTES.register}
                 onClick={onClose}
-                className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-surface-container text-label-lg font-semibold text-primary-container transition-colors hover:bg-surface-container-high"
+                className="press flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-surface-container text-label-lg font-semibold text-primary-container transition-colors hover:bg-surface-container-high"
               >
                 <Icon name="person_add" className="text-[18px]" />
                 Daftar Akun Baru
@@ -128,7 +102,8 @@ export function LoginRequired({ open, onClose, reason = 'login', redirectTo, act
             </>
           )}
         </div>
-      </div>
-    </div>
+      </DialogFrame>
+      )}
+    </AnimatePresence>
   )
 }

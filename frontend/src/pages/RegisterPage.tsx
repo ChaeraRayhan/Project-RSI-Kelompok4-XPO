@@ -2,6 +2,8 @@ import { useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Icon } from '../components/Icon'
+import { Reveal } from '../components/motion/Reveal'
+import { WordReveal } from '../components/motion/WordReveal'
 import { PasswordField } from '../components/PasswordField'
 import { TextField } from '../components/TextField'
 import { authApi } from '../lib/api'
@@ -9,6 +11,7 @@ import { toApiError } from '../lib/errors'
 import { fieldErrorsFrom } from '../lib/formErrors'
 import { useAuth } from '../context/AuthContext'
 import { ROUTES, homeFor } from '../lib/navigation'
+import { scrollToTop } from '../lib/smoothScroll'
 import { SITE } from '../lib/site'
 import {
   EMPTY_REGISTER_FORM,
@@ -95,7 +98,7 @@ export function RegisterPage() {
       setValues(EMPTY_REGISTER_FORM)
       setStatus('success')
       // Form panjang sudah digulir ke bawah; kembali ke atas supaya kotak "Pendaftaran Berhasil" terlihat utuh.
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+      scrollToTop()
     } catch (error) {
       const apiError = toApiError(error)
       setIsDuplicate(apiError.code === 'ERR-REG-03')
@@ -140,14 +143,6 @@ export function RegisterPage() {
 
   return (
     <section className="relative w-full overflow-x-clip py-10 lg:py-16">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-40 -left-20 h-96 w-96 rounded-full bg-primary-container/15 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 right-0 h-80 w-80 rounded-full bg-secondary-container/30 blur-3xl"
-      />
 
       <div className="relative mx-auto max-w-7xl px-margin-mobile sm:px-margin">
         {/*
@@ -165,11 +160,11 @@ export function RegisterPage() {
                 Bergabung Bersama Xpress Photo
               </span>
             </div>
-            <h1 className="mb-6 text-[34px] leading-[1.15] font-extrabold tracking-tight text-on-surface sm:text-[42px] lg:text-[46px]">
+            <WordReveal as="h1" mode="load" className="mb-6 text-[34px] leading-[1.15] font-extrabold tracking-tight text-on-surface sm:text-[42px] lg:text-[46px]">
               Buat Akun
               <br />
               Pelanggan Baru
-            </h1>
+            </WordReveal>
             <p className="max-w-xl text-[15px] leading-relaxed text-on-surface-variant sm:text-body-lg">
               Nikmati kemudahan pesan cetak foto berkualitas laboratorium, pantau status pesanan
               langsung dari studio, simpan riwayat pesanan Anda, dan pilih ambil di studio atau kirim
@@ -179,7 +174,7 @@ export function RegisterPage() {
           </div>
 
           {/* Kolom kanan: kartu registrasi */}
-          <div className="mx-auto w-full max-w-xl lg:max-w-none">
+          <Reveal y={24} delay={0.1} className="mx-auto w-full max-w-xl lg:max-w-none">
             <div className="relative rounded-2xl border border-surface-container-high/50 bg-surface-container-lowest p-6 shadow-xl sm:p-8">
               <div className="mb-6 flex items-center gap-3">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-container text-on-primary shadow-md">
@@ -439,7 +434,7 @@ export function RegisterPage() {
                 <span>Kata sandi Anda disimpan terenkripsi dan tidak pernah ditampilkan.</span>
               </div>
             </div>
-          </div>
+          </Reveal>
         </div>
       </div>
     </section>
