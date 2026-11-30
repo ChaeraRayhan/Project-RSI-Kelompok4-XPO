@@ -1,0 +1,62 @@
+# Jalankan dengan: docker compose --env-file backend/.env up -d
+services:
+  garage-config:
+    image: alpine:3.22
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        if [ ! -s /config/rpc_secret ]; then
+          od -An -N32 -tx1 /dev/urandom | tr -d ' \n' > /config/rpc_secret
+          chmod 600 /config/rpc_secret
+        fi
+        rpc_secret=$$(cat /config/rpc_secret)
+        printf '%s\n' \
+          'metadata_dir = "/var/lib/garage/meta"' \
+          'data_dir = "/var/lib/garage/data"' \
+          'db_engine = "sqlite"' \
+          'replication_factor = 1' \
+          'rpc_bind_addr = "[::]:3901"' \
+          'rpc_public_addr = "127.0.0.1:3901"' \
+          "rpc_secret = \"$$rpc_secret\"" \
+          '[s3_api]' \
+          'api_bind_addr = "[::]:3900"' \
+          's3_region = "garage"' \
+          '[admin]' \
+          'api_bind_addr = "[::]:3903"' \
+          "admin_token = \"$$GARAGE_ADMIN_TOKEN\"" \
+          > /config/garage.toml
+        chmod 644 /config/garage.toml
+    environment:
+      GARAGE_ADMIN_TOKEN: ${GARAGE_ADMIN_TOKEN:?Set GARAGE_ADMIN_TOKEN in backend/.env}
+    volumes:
+      - garage_config:/config
+    restart: "no"
+
+  garage:
+    image: dxflrs/garage:v2.6.0
+    command: ["/garage", "server", "--single-node", "--default-bucket"]
+    depends_on:
+      garage-config:
+        condition: service_completed_successfully
+    environment:
+      GARAGE_CONFIG_FILE: /run/garage/garage.toml
+      GARAGE_DEFAULT_ACCESS_KEY: ${GARAGE_ACCESS_KEY:-${MINIO_ACCESS_KEY:?Set GARAGE_ACCESS_KEY in backend/.env}}
+      GARAGE_DEFAULT_SECRET_KEY: ${GARAGE_SECRET_KEY:-${MINIO_SECRET_KEY:?Set GARAGE_SECRET_KEY in backend/.env}}
+      GARAGE_DEFAULT_BUCKET: ${GARAGE_BUCKET:-xpo-files}
+    ports:
+      - "${GARAGE_PORT:-9000}:3900"
+      - "127.0.0.1:${GARAGE_UI_PORT:-3903}:3903"
+    volumes:
+      - garage_data:/var/lib/garage
+      - garage_config:/run/garage:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "/garage", "status"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  garage_data:
+  garage_config:
