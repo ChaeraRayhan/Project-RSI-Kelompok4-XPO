@@ -68,7 +68,7 @@ Akun seed (password semua: `XXXX`):
 ## 2. Backend
 
 ```powershell
-cd D:\project-rsi-xpo\backend
+cd D:\Project-RSI-Kelompok4-XPO\backend
 npm install
 npm run dev
 ```
