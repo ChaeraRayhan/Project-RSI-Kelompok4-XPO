@@ -161,3 +161,9 @@ Untuk produksi, gunakan nilai pada `.env.example`.
 - Tidak ada `NOT NULL` baru tanpa default pada tabel inti yang dapat memutus backend.
 - Stored procedure TSD Bagian 5 tidak dibuat; logika transaksi dijalankan di service Drizzle
   (deviasi D-1 yang sudah didokumentasikan).
+
+## 8. Notes
+
+- Jalankan `git pull` pada branch masing-masing sebelum mulai mengedit.
+- Cek `git config user.email` sebelum commit, harus sama dengan email di akun GitHub.
+- Path `D:\...` pada dokumen ini hanya contoh, sesuaikan dengan lokasi folder di laptop masing-masing.
