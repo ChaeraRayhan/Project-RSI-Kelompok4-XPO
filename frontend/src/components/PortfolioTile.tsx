@@ -1,4 +1,5 @@
 import { Icon } from './Icon'
+import { Photo } from './Photo'
 import { portfolioSummary } from '../lib/portfolio'
 import type { Portfolio } from '../types/portfolio'
 
@@ -16,22 +17,10 @@ export function PortfolioTile({ portfolio, onOpen }: PortfolioTileProps) {
       <button
         type="button"
         onClick={() => onOpen(portfolio)}
-        className="group flex w-full flex-col text-left focus-visible:outline-none"
+        className="lift-host group flex w-full flex-col text-left focus-visible:outline-none"
       >
-        <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-surface-container shadow-sm transition-shadow group-hover:shadow-lg group-focus-visible:ring-2 group-focus-visible:ring-primary-container">
-          {portfolio.fotoUrl ? (
-            <img
-              src={portfolio.fotoUrl}
-              alt={portfolio.judul}
-              loading="lazy"
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-            />
-          ) : (
-            <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-outline">
-              <Icon name="image" className="text-[40px]" />
-              <span className="text-label-sm">Foto belum tersedia</span>
-            </div>
-          )}
+        <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl lift bg-surface-container shadow-sm group-focus-visible:ring-2 group-focus-visible:ring-primary-container">
+          <Photo src={portfolio.fotoUrl} alt={portfolio.judul} />
         </div>
         <div className="mt-3 flex items-start justify-between gap-3">
           <h3 className="text-headline-sm text-on-surface transition-colors group-hover:text-primary">

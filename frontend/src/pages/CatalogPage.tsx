@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { CART_PANEL_ID, CartPanel } from '../components/CartPanel'
 import { Icon } from '../components/Icon'
@@ -7,7 +8,8 @@ import { Modal } from '../components/Modal'
 import { OrderSteps } from '../components/OrderSteps'
 import { Pagination } from '../components/Pagination'
 import { ProductCard } from '../components/ProductCard'
-import { LoadingPanel } from '../components/LoadingPanel'
+import { CardGridSkeleton } from '../components/CardGridSkeleton'
+import { Reveal } from '../components/motion/Reveal'
 import { useApiData } from '../hooks/useApiData'
 import { useCart } from '../hooks/useCart'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
@@ -22,7 +24,9 @@ import {
 } from '../lib/catalog'
 import type { SortOption, StockFilter } from '../lib/catalog'
 import { formatRupiah } from '../lib/format'
+import { EASE_OUT, SPRING_SOFT } from '../lib/motion'
 import { ROUTES, SHOPPER_ROLES } from '../lib/navigation'
+import { scrollToElement, scrollToTop } from '../lib/smoothScroll'
 import { SITE } from '../lib/site'
 import { useAuth } from '../context/AuthContext'
 import { useLoginPrompt } from '../context/LoginPromptContext'
@@ -51,6 +55,14 @@ import type { Product } from '../types/catalog'
  */
 
 const PER_PAGE = 12
+
+/** Gerak notifikasi kecil di bawah layar. */
+const TOAST_MOTION = {
+  initial: { opacity: 0, y: 28, scale: 0.96 },
+  animate: { opacity: 1, y: 0, scale: 1 },
+  exit: { opacity: 0, y: 16, transition: { duration: 0.16 } },
+  transition: SPRING_SOFT,
+}
 
 
 const GUARANTEES = [
@@ -145,27 +157,27 @@ export function CatalogPage() {
 
   const closeDetail = useCallback(() => setSelected(null), [])
 
-  async function handleOrder(product: Product) {
+  async function handleOrder(product: Product): Promise<boolean> {
     setSelected(null)
     // Pengunjung: pop-up "harus masuk", setelah login kembali ke katalog.
     if (!user) {
       requireLogin({ redirectTo: ROUTES.catalog, action: 'memesan produk' })
-      return
+      return false
     }
     // Admin tidak punya keranjang (backend 403).
     if (!canShop) {
       requireLogin({ reason: 'forbidden' })
-      return
+      return false
     }
     // Stok sudah habis / sudah penuh di keranjang → beri tahu tanpa memanggil backend.
     const inCart = cart.cart.items.find((item) => item.product.id === product.id)?.qty ?? 0
     if (product.stok <= 0) {
       setToast({ message: `Maaf, stok ${product.nama} sedang habis.`, tone: 'error' })
-      return
+      return false
     }
     if (inCart >= product.stok) {
       setToast({ message: `Stok ${product.nama} tinggal ${product.stok} dan semuanya sudah ada di keranjang Anda.`, tone: 'error' })
-      return
+      return false
     }
     const failure = await cart.add(product.id, 1)
     if (failure?.code === 'ERR-PSN-01') cart.reload()
@@ -174,6 +186,7 @@ export function CatalogPage() {
         ? { message: failure.code === 'ERR-PSN-01' ? `Stok ${product.nama} tidak mencukupi. Stok baru saja berubah, silakan muat ulang halaman.` : failure.message, tone: 'error' }
         : { message: `${product.nama} masuk keranjang!`, tone: 'success' },
     )
+    return !failure
   }
 
   async function handleChangeQty(item: CartItem, qty: number) {
@@ -354,18 +367,29 @@ export function CatalogPage() {
                 </button>
               </div>
             ) : productsData.isLoading && !productsData.data ? (
-              <LoadingPanel label="Memuat produk…" />
+              <CardGridSkeleton label="Memuat produk…" className="grid grid-cols-1 gap-gutter md:grid-cols-2 lg:grid-cols-3" imageClassName="h-52" />
             ) : visibleProducts.length > 0 ? (
               <div className="grid grid-cols-1 gap-gutter md:grid-cols-2 lg:grid-cols-3">
-                {visibleProducts.map((product) => (
-                  <ProductCard
-                    key={product.id}
-                    product={product}
-                    categoryName={categoryNames.get(product.categoryId) ?? 'Lainnya'}
-                    onShowDetail={setSelected}
-                    onOrder={handleOrder}
-                  />
-                ))}
+                <AnimatePresence mode="popLayout">
+                  {visibleProducts.map((product, index) => (
+                    <motion.div
+                      key={product.id}
+                      layout="position"
+                      className="flex"
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE_OUT, delay: Math.min(index, 8) * 0.04 } }}
+                      exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.15 } }}
+                      transition={{ layout: SPRING_SOFT }}
+                    >
+                      <ProductCard
+                        product={product}
+                        categoryName={categoryNames.get(product.categoryId) ?? 'Lainnya'}
+                        onShowDetail={setSelected}
+                        onOrder={handleOrder}
+                      />
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
               </div>
             ) : (
               <div className="flex flex-col items-center gap-3 rounded-2xl bg-surface-container-lowest p-10 text-center shadow-sm">
@@ -405,7 +429,7 @@ export function CatalogPage() {
               itemLabel="item katalog"
               onPageChange={(next) => {
                 setPage(next)
-                window.scrollTo({ top: 0, behavior: 'smooth' })
+                scrollToTop()
               }}
             />
           </div>
@@ -414,11 +438,11 @@ export function CatalogPage() {
 
       {/* Jaminan */}
       <section className="w-full bg-surface-container-low px-margin-mobile py-12 sm:px-margin">
-        <ul className="mx-auto grid max-w-7xl grid-cols-1 gap-6 md:grid-cols-3">
+        <Reveal as="ul" className="mx-auto grid max-w-7xl grid-cols-1 gap-6 md:grid-cols-3">
           {GUARANTEES.map((item) => (
             <li
               key={item.title}
-              className="flex items-start gap-4 rounded-2xl bg-surface-container-lowest p-6 shadow-sm"
+              className="lift flex items-start gap-4 rounded-2xl bg-surface-container-lowest p-6 shadow-sm"
             >
               <div
                 className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${item.iconClass}`}
@@ -431,7 +455,7 @@ export function CatalogPage() {
               </div>
             </li>
           ))}
-        </ul>
+        </Reveal>
       </section>
 
       {/* Detail produk */}
@@ -446,7 +470,7 @@ export function CatalogPage() {
               <button
                 type="button"
                 disabled={selected.stok <= 0}
-                onClick={() => handleOrder(selected)}
+                onClick={() => void handleOrder(selected)}
                 className="flex items-center gap-2 rounded-xl bg-primary-container px-6 py-2.5 text-label-md font-semibold text-on-primary shadow-[0_4px_12px_-2px_rgba(163,59,43,0.3)] transition-all hover:bg-primary disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Icon name="shopping_cart" className="text-[18px]" />
@@ -498,8 +522,9 @@ export function CatalogPage() {
       </Modal>
 
       {/* Notifikasi pilih produk */}
+      <AnimatePresence mode="wait">
       {toast && toast.tone === 'error' && (
-        <div className="fixed bottom-6 left-1/2 z-40 w-[calc(100%-2rem)] max-w-md -translate-x-1/2" role="alert">
+        <motion.div key={`error-${toast.message}`} {...TOAST_MOTION} className="fixed bottom-6 left-1/2 z-40 w-[calc(100%-2rem)] max-w-md -translate-x-1/2" role="alert">
           <div className="flex items-center gap-4 rounded-2xl bg-surface-container-lowest px-5 py-4 text-on-surface shadow-xl">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-error-container text-error">
               <Icon name="error" className="text-[22px]" />
@@ -514,11 +539,11 @@ export function CatalogPage() {
               <Icon name="close" className="text-[18px]" />
             </button>
           </div>
-        </div>
+        </motion.div>
       )}
 
       {toast && toast.tone === 'success' && (
-        <div className="fixed bottom-6 left-1/2 z-40 w-[calc(100%-2rem)] max-w-md -translate-x-1/2" role="status">
+        <motion.div key={`success-${toast.message}`} {...TOAST_MOTION} className="fixed bottom-6 left-1/2 z-40 w-[calc(100%-2rem)] max-w-md -translate-x-1/2" role="status">
           <div className="flex items-center gap-4 rounded-2xl bg-surface-container-lowest px-5 py-4 text-on-surface shadow-xl">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-container text-on-primary">
               <Icon name="check" className="text-[22px]" />
@@ -531,15 +556,16 @@ export function CatalogPage() {
               type="button"
               onClick={() => {
                 setToast(null)
-                document.getElementById(CART_PANEL_ID)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                scrollToElement(document.getElementById(CART_PANEL_ID))
               }}
               className="shrink-0 rounded-xl bg-primary-container px-4 py-2 text-label-md font-semibold text-on-primary transition-colors hover:bg-primary"
             >
               Lihat Keranjang
             </button>
           </div>
-        </div>
+        </motion.div>
       )}
+      </AnimatePresence>
     </div>
   )
 }

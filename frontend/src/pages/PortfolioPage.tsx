@@ -1,14 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
 import { Link, useLocation } from 'react-router-dom'
 import { Icon } from '../components/Icon'
 import { PageHero } from '../components/PageHero'
 import { Modal } from '../components/Modal'
 import { Pagination } from '../components/Pagination'
 import { PortfolioTile } from '../components/PortfolioTile'
-import { LoadingPanel } from '../components/LoadingPanel'
+import { CardGridSkeleton } from '../components/CardGridSkeleton'
+import { WordReveal } from '../components/motion/WordReveal'
 import { useApiData } from '../hooks/useApiData'
 import { catalogApi, portfolioApi } from '../lib/api'
+import { EASE_OUT, SPRING_SOFT } from '../lib/motion'
 import { ROUTES } from '../lib/navigation'
+import { scrollToTop } from '../lib/smoothScroll'
 import { portfolioDetail, portfolioSummary } from '../lib/portfolio'
 import type { Portfolio } from '../types/portfolio'
 
@@ -154,12 +158,23 @@ export function PortfolioPage() {
               </button>
             </div>
           ) : portfoliosData.isLoading && !portfoliosData.data ? (
-            <LoadingPanel label="Memuat portofolio…" />
+            <CardGridSkeleton label="Memuat portofolio…" className="grid grid-cols-1 gap-x-gutter gap-y-8 sm:grid-cols-2 lg:grid-cols-3" imageClassName="aspect-[16/10]" />
           ) : visiblePortfolios.length > 0 ? (
             <div className="grid grid-cols-1 gap-x-gutter gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-              {visiblePortfolios.map((portfolio) => (
-                <PortfolioTile key={portfolio.id} portfolio={portfolio} onOpen={setSelected} />
-              ))}
+              <AnimatePresence mode="popLayout">
+                {visiblePortfolios.map((portfolio, index) => (
+                  <motion.div
+                    key={portfolio.id}
+                    layout="position"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE_OUT, delay: Math.min(index, 8) * 0.04 } }}
+                    exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.15 } }}
+                    transition={{ layout: SPRING_SOFT }}
+                  >
+                    <PortfolioTile portfolio={portfolio} onOpen={setSelected} />
+                  </motion.div>
+                ))}
+              </AnimatePresence>
             </div>
           ) : (
             <div className="flex flex-col items-center gap-3 rounded-2xl bg-surface-container-lowest p-10 text-center shadow-sm">
@@ -182,7 +197,7 @@ export function PortfolioPage() {
                 itemLabel="karya"
                 onPageChange={(next) => {
                   setPage(next)
-                  window.scrollTo({ top: 0, behavior: 'smooth' })
+                  scrollToTop()
                 }}
               />
             </div>
@@ -195,16 +210,16 @@ export function PortfolioPage() {
             <p className="text-label-sm font-bold tracking-wider text-primary-container uppercase">
               Cerita Berikutnya Bisa Milik Anda
             </p>
-            <h2 className="mt-1 text-headline-lg-mobile text-on-surface sm:text-headline-lg">
+            <WordReveal className="mt-1 text-headline-lg-mobile text-on-surface sm:text-headline-lg">
               Beri Foto Favorit Anda Tempat yang Istimewa
-            </h2>
+            </WordReveal>
           </div>
           <Link
             to={ROUTES.catalog}
-            className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl bg-primary-container px-5 text-label-lg text-on-primary shadow-md transition-colors hover:bg-primary"
+            className="press inline-flex h-11 shrink-0 items-center gap-2 rounded-xl bg-primary-container px-5 text-label-lg text-on-primary shadow-md transition-colors hover:bg-primary"
           >
             Mulai Pesanan
-            <Icon name="arrow_forward" className="text-[18px]" />
+            <Icon name="arrow_forward" className="nudge text-[18px]" />
           </Link>
         </section>
 

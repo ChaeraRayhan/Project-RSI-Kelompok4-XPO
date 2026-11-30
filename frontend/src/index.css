@@ -146,3 +146,197 @@
     'opsz' 24;
   line-height: 1;
 }
+
+/* =========================================================
+   GERAK & MICRO-INTERACTION
+   Sengaja di luar @layer agar menang atas transition-* Tailwind pada elemen yang sama.
+   ========================================================= */
+
+/* Lenis (scroll halus) */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+/* Judul per kata: tiap kata naik dari balik topeng. Padding memberi ruang huruf g, y, p. */
+.word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-block: 0.12em;
+  margin-block: -0.12em;
+}
+
+.word {
+  display: inline-block;
+}
+
+/* Kartu terangkat halus */
+.lift {
+  transition:
+    translate 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease;
+}
+
+.photo-zoom {
+  transition:
+    scale 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.5s ease;
+}
+
+@media (hover: hover) {
+  .lift:hover,
+  .lift-host:hover .lift {
+    translate: 0 -6px;
+    box-shadow:
+      0 2px 4px rgb(87 36 20 / 0.04),
+      0 10px 18px -6px rgb(87 36 20 / 0.1),
+      0 26px 44px -18px rgb(87 36 20 / 0.22);
+  }
+
+  .group:hover .photo-zoom {
+    scale: 1.05;
+  }
+}
+
+/* Tombol: turun sedikit saat ditekan */
+button:not(.no-press),
+.press {
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.3s ease,
+    opacity 0.2s ease,
+    translate 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    scale 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+button:not(.no-press):not(:disabled):active,
+.press:active {
+  scale: 0.97;
+}
+
+/* Panah kecil bergeser searah tautannya */
+.nudge {
+  transition: translate 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  :is(a, button):hover > .nudge,
+  .group:hover .nudge {
+    translate: 4px 0;
+  }
+}
+
+/* Garis bawah yang menyapu dari kiri */
+.link-sweep {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition:
+    background-size 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.2s ease;
+}
+
+.link-sweep:is(:hover, :focus-visible) {
+  background-size: 100% 1px;
+}
+
+/* Fokus keyboard selalu terlihat */
+:is(a, button, summary):focus-visible {
+  outline: 2px solid var(--color-primary-container);
+  outline-offset: 3px;
+}
+
+/* Kerangka saat memuat */
+.skeleton {
+  background: linear-gradient(
+      100deg,
+      transparent 30%,
+      color-mix(in srgb, var(--color-surface-container-lowest) 70%, transparent) 50%,
+      transparent 70%
+    )
+    0 0 / 220% 100% var(--color-surface-container);
+  animation: skeleton-sweep 1.5s linear infinite;
+}
+
+@keyframes skeleton-sweep {
+  from {
+    background-position: 160% 0;
+  }
+  to {
+    background-position: -60% 0;
+  }
+}
+
+/* Pesan kesalahan: gerak singkat supaya terlihat */
+.alert-in {
+  animation: alert-in 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes alert-in {
+  0% {
+    opacity: 0;
+    translate: -8px 0;
+  }
+  55% {
+    opacity: 1;
+    translate: 4px 0;
+  }
+}
+
+/* Foto hero "tercetak" dari atas ke bawah, warnanya menyusul */
+.print-in {
+  animation: print-in 1.5s cubic-bezier(0.65, 0, 0.2, 1) both;
+}
+
+@keyframes print-in {
+  from {
+    clip-path: inset(0 0 100% 0);
+    filter: grayscale(1) contrast(0.7) brightness(1.2);
+  }
+  65% {
+    clip-path: inset(0);
+    filter: grayscale(0.8) contrast(0.85) brightness(1.1);
+  }
+  to {
+    clip-path: inset(0);
+    filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lift,
+  .photo-zoom,
+  .nudge,
+  .press,
+  button:not(.no-press) {
+    transition-duration: 0.01ms;
+  }
+
+  .lift:hover,
+  .lift-host:hover .lift,
+  .nudge {
+    translate: none !important;
+  }
+
+  .photo-zoom,
+  .press:active,
+  button:active {
+    scale: none !important;
+  }
+
+  .skeleton,
+  .alert-in,
+  .print-in {
+    animation: none;
+  }
+}

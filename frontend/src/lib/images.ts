@@ -12,8 +12,8 @@ export const IMAGES = {
   LOGO_FOOTER: '/images/logo.png',
 
   // Beranda
-  HOME_HERO:
-    'https://lh3.googleusercontent.com/aida/AEtjO1Xtv5VIFkntErISBMR2beHWLukdIF9qOpf_tQQWXTT6uMSSmV0_Ho_Pqqa2dJFiKc2CipyqjJ8kXDxuYLpuv-DG2_1sIfCFvCrw6LzAzrqjAp_L0XRtUsxuGY9zKfEGqd4X1C821mvsqM_WSc3QgGIK5TgUgmGyExu11iK_-5Imh8aNlte-ZCm9qV-9RrmKV0gIfEqV-2VCx4Gc2QOh6-yahhVoah2iF6fCoJ8MbGdvhQ',
+  // Tautan generator lama sudah mati (403), diganti foto asli toko.
+  HOME_HERO: '/images/xpo-toko.jpg',
   SERVICE_PRINT:
     'https://lh3.googleusercontent.com/aida/AEtjO1UDp5jqFI1WG9dY8lPzMzpzvGoR1ivZDiQ0HrPsgCsHZFoZ4d0Wn5EQFI40NSST6moTB-HGLYPFcwwEEQcY-OCzOCfFwO_yZTZ-xwUDyZi-_N-JsejX54zcgOdYW_zpv-BsZMatX_1Z1drvUnD82_qfPiGAJ5j1GEVrU8ZOm7DxvAMNP_-9QnY9XYLQDpzmsfQZh1VTk83lz8rJjdZv6alPKBKxI0tNLRHp9-8_Hwu7mg',
   SERVICE_STICKER:
