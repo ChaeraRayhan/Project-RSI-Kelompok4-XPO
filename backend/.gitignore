@@ -1,0 +1,15 @@
+# Rahasia: jangan pernah di-commit (TSD AC-13)
+.env
+.env.*
+!.env.example
+
+# Dependensi & build
+node_modules/
+dist/
+*.log
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

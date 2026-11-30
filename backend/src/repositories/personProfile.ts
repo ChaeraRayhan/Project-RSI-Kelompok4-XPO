@@ -1,0 +1,47 @@
+import { sql, type SQL } from 'drizzle-orm';
+import { users } from '../db/schema.ts';
+
+/**
+ * Data orang sebuah akun tidak disimpan di USERS (db/02-schema.sql bagian F).
+ * - role customer           -> PELANGGAN (1:1 wajib)
+ * - role admin/super_admin  -> PEGAWAI   (1:1)
+ *
+ * Fungsi-fungsi ini menghasilkan ekspresi SQL yang bisa dipakai di SELECT mana pun
+ * yang melibatkan tabel USERS, tanpa harus menambah JOIN. PELANGGAN.user_id dan
+ * PEGAWAI.user_id unik, jadi subquery selalu mengembalikan paling banyak satu baris.
+ */
+type PersonColumn = 'nama' | 'no_hp' | 'alamat';
+
+function personColumn(column: PersonColumn): SQL<string | null> {
+  const col = sql.raw(column);
+  return sql<string | null>`(CASE WHEN ${users.role} = 'customer'
+    THEN (SELECT p.${col} FROM dbo.PELANGGAN p WHERE p.user_id = ${users.id})
+    ELSE (SELECT g.${col} FROM dbo.PEGAWAI g WHERE g.user_id = ${users.id}) END)`;
+}
+
+/** Nama orang pemilik akun. Jatuh ke email bila data orang belum ada, agar tidak pernah NULL. */
+export function personNama(): SQL<string> {
+  return sql<string>`COALESCE(${personColumn('nama')}, ${users.email})`;
+}
+
+/** Untuk SELECT yang memakai LEFT JOIN ke USERS (akun bisa tidak ada, mis. log sistem). */
+export function personNamaOrNull(): SQL<string | null> {
+  return personNama() as SQL<string | null>;
+}
+
+export function personNoHp(): SQL<string | null> {
+  return personColumn('no_hp');
+}
+
+export function personAlamat(): SQL<string | null> {
+  return personColumn('alamat');
+}
+
+/** Kolom profil standar untuk SELECT dari USERS. */
+export function personFields() {
+  return {
+    nama: personNama(),
+    noHp: personNoHp(),
+    alamat: personAlamat(),
+  };
+}
