@@ -68,7 +68,7 @@ Akun seed (password semua: `XXXX`):
 ## 2. Backend
 
 ```powershell
-cd D:\project-rsi-xpo\backend
+cd D:\Project-RSI-Kelompok4-XPO\backend
 npm install
 npm run dev
 ```
@@ -140,7 +140,7 @@ mencatat bucket logis `public`/`private` sesuai skema backend.
 ## 6. Verifikasi
 
 ```powershell
-cd D:\project-rsi-xpo\backend
+cd D:\Project-RSI-Kelompok4-XPO\backend
 npx tsc --noEmit
 npx tsx --test tests/unit/rules.test.ts
 npm run test:smoke
@@ -161,3 +161,9 @@ Untuk produksi, gunakan nilai pada `.env.example`.
 - Tidak ada `NOT NULL` baru tanpa default pada tabel inti yang dapat memutus backend.
 - Stored procedure TSD Bagian 5 tidak dibuat; logika transaksi dijalankan di service Drizzle
   (deviasi D-1 yang sudah didokumentasikan).
+
+## 8. Notes
+
+- Jalankan `git pull` pada branch masing-masing sebelum mulai mengedit.
+- Cek `git config user.email` sebelum commit, harus sama dengan email di akun GitHub.
+- Path `D:\...` pada dokumen ini hanya contoh, sesuaikan dengan lokasi folder di laptop masing-masing.
