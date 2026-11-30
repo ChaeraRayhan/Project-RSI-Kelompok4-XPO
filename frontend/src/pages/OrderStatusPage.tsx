@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { motion } from 'motion/react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { FailedUploadsNotice } from '../components/FailedUploadsNotice'
 import { FormFeedback } from '../components/FormFeedback'
@@ -10,7 +11,9 @@ import { useFailedUploads } from '../hooks/useFailedUploads'
 import { notificationApi, orderApi } from '../lib/api'
 import { toApiError } from '../lib/errors'
 import { formatDateTime, formatRupiah } from '../lib/format'
+import { EASE_OUT, SPRING_SOFT } from '../lib/motion'
 import { ROUTES } from '../lib/navigation'
+import { scrollToElement } from '../lib/smoothScroll'
 import { ORDER_STATUS_MESSAGES, ORDER_STATUS_TONES, orderIdFromSearch, orderTimeline, timelineIndex } from '../lib/orders'
 import { CANCELLABLE_ORDER_STATUSES, ORDER_STATUS_LABELS, PAYMENT_STATUS_LABELS, UPLOADABLE_ORDER_STATUSES } from '../lib/printing'
 import type { OrderStatus, OrderSummary } from '../types/order'
@@ -98,7 +101,7 @@ export function OrderStatusPage() {
 
   function selectOrder(id: number) {
     navigate(`${ROUTES.orderStatus}?order=${id}`)
-    document.getElementById('detail-pesanan')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    scrollToElement(document.getElementById('detail-pesanan'))
   }
 
   async function markRead(id: number) {
@@ -267,12 +270,24 @@ export function OrderStatusPage() {
                               {index > 0 && (
                                 <span
                                   aria-hidden="true"
-                                  className={`absolute top-5 right-1/2 hidden h-1 w-full -translate-y-1/2 sm:block ${
-                                    index <= current || order.status === 'selesai' ? 'bg-primary' : 'bg-surface-container-high'
-                                  }`}
-                                />
+                                  className="absolute top-5 right-1/2 hidden h-1 w-full -translate-y-1/2 bg-surface-container-high sm:block"
+                                >
+                                  {(index <= current || order.status === 'selesai') && (
+                                    <motion.span
+                                      key={order.id}
+                                      className="block h-full origin-left bg-primary"
+                                      initial={{ scaleX: 0 }}
+                                      animate={{ scaleX: 1 }}
+                                      transition={{ duration: 0.4, ease: EASE_OUT, delay: index * 0.18 }}
+                                    />
+                                  )}
+                                </span>
                               )}
-                              <span
+                              <motion.span
+                                key={`${order.id}-${order.status}`}
+                                initial={isCurrent ? { scale: 0.6 } : false}
+                                animate={{ scale: 1 }}
+                                transition={{ ...SPRING_SOFT, delay: index * 0.18 }}
                                 className={`relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
                                   isDone
                                     ? 'bg-primary text-on-primary'
@@ -282,7 +297,7 @@ export function OrderStatusPage() {
                                 }`}
                               >
                                 <Icon name={isDone ? 'check' : ['payments', 'verified', 'inventory_2', order.metodePengambilan === 'kirim' ? 'local_shipping' : 'storefront', 'task_alt'][index]} className="text-[20px]" />
-                              </span>
+                              </motion.span>
                               <span className="flex flex-col sm:mt-2 sm:px-1">
                                 <span className={`text-label-md ${isDone || isCurrent ? 'text-on-surface' : 'text-on-surface-variant'}`}>{step.label}</span>
                                 {logged && <span className="text-body-sm text-on-surface-variant">{formatDateTime(logged.waktu)}</span>}
@@ -451,7 +466,7 @@ export function OrderStatusPage() {
               {(notifications.data ?? []).length === 0 && !notifications.error ? (
                 <p className="text-body-sm text-on-surface-variant">Belum ada notifikasi.</p>
               ) : (
-                <ul className="flex max-h-72 flex-col gap-2 overflow-y-auto">
+                <ul data-lenis-prevent className="flex max-h-72 flex-col gap-2 overflow-y-auto">
                   {(notifications.data ?? []).slice(0, 10).map((item) => (
                     <li key={item.id} className={`rounded-xl p-3 text-body-sm ${item.dibaca ? 'bg-surface-container-low/50' : 'bg-primary-fixed/30'}`}>
                       <p className="text-on-surface">{item.pesan}</p>
@@ -483,7 +498,7 @@ export function OrderStatusPage() {
               {visibleOrders.length === 0 ? (
                 <p className="text-body-sm text-on-surface-variant">Tidak ada pesanan di tab ini.</p>
               ) : (
-                <div className="flex max-h-[28rem] flex-col gap-2 overflow-y-auto pr-1">
+                <div data-lenis-prevent className="flex max-h-[28rem] flex-col gap-2 overflow-y-auto pr-1">
                   {visibleOrders.map((item) => (
                     <OrderListCard key={item.id} order={item} active={item.id === selectedId} onSelect={() => selectOrder(item.id)} />
                   ))}

@@ -1,5 +1,7 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Icon } from './Icon'
+import { Photo } from './Photo'
 import { isLowStock, specSummary } from '../lib/catalog'
 import { formatRupiah } from '../lib/format'
 import { ROUTES } from '../lib/navigation'
@@ -9,7 +11,8 @@ interface ProductCardProps {
   product: Product
   categoryName: string
   onShowDetail: (product: Product) => void
-  onOrder: (product: Product) => void
+  /** true = berhasil masuk keranjang. */
+  onOrder: (product: Product) => Promise<boolean>
 }
 
 const LOGIN_FOR_PRICE = `${ROUTES.login}?redirect=${encodeURIComponent(ROUTES.catalog)}`
@@ -19,23 +22,25 @@ export function ProductCard({ product, categoryName, onShowDetail, onOrder }: Pr
   const lowStock = isLowStock(product)
   const outOfStock = product.stok <= 0
   const summary = specSummary(product)
+  const [orderState, setOrderState] = useState<'idle' | 'busy' | 'done'>('idle')
+
+  // Tanda centang tampil sebentar lalu tombol kembali seperti semula.
+  useEffect(() => {
+    if (orderState !== 'done') return
+    const timer = window.setTimeout(() => setOrderState('idle'), 1600)
+    return () => window.clearTimeout(timer)
+  }, [orderState])
+
+  async function handleOrder() {
+    setOrderState('busy')
+    const added = await onOrder(product).catch(() => false)
+    setOrderState(added ? 'done' : 'idle')
+  }
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl bg-surface-container-lowest shadow-sm transition-all duration-300 hover:shadow-xl">
+    <article className="lift group flex w-full flex-col overflow-hidden rounded-2xl bg-surface-container-lowest shadow-sm">
       <div className="relative h-52 w-full overflow-hidden bg-surface-container">
-        {product.fotoUrl ? (
-          <img
-            src={product.fotoUrl}
-            alt={product.nama}
-            loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-          />
-        ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-outline">
-            <Icon name="image" className="text-[40px]" />
-            <span className="text-label-sm">Foto belum tersedia</span>
-          </div>
-        )}
+        <Photo src={product.fotoUrl} alt={product.nama} />
 
         <span className="absolute top-3 left-3 rounded-lg bg-primary-container px-2.5 py-1 text-label-sm text-on-primary shadow-sm">
           {categoryName}
@@ -103,12 +108,16 @@ export function ProductCard({ product, categoryName, onShowDetail, onOrder }: Pr
             </button>
             <button
               type="button"
-              disabled={outOfStock}
-              onClick={() => onOrder(product)}
+              disabled={outOfStock || orderState === 'busy'}
+              aria-busy={orderState === 'busy'}
+              onClick={handleOrder}
               className="flex h-10 items-center justify-center gap-1 rounded-xl bg-primary-container text-label-md text-on-primary shadow-[0_4px_12px_-2px_rgba(163,59,43,0.3)] transition-all hover:bg-primary disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <Icon name="shopping_cart" className="text-[16px]" />
-              Pesan
+              <Icon
+                name={orderState === 'busy' ? 'progress_activity' : orderState === 'done' ? 'check' : 'shopping_cart'}
+                className={`text-[16px] ${orderState === 'busy' ? 'animate-spin' : ''}`}
+              />
+              {orderState === 'done' ? 'Ditambah' : 'Pesan'}
             </button>
           </div>
         </div>

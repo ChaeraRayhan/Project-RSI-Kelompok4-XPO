@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { Icon } from './Icon'
 import { Logo } from './Logo'
@@ -8,13 +9,16 @@ import type { NavItem } from '../lib/navigation'
 import { useAuth } from '../context/AuthContext'
 import { useLoginPrompt } from '../context/LoginPromptContext'
 import { ADMIN_ROLES } from '../lib/admin'
+import { EASE_OUT, SPRING_SOFT } from '../lib/motion'
 import { initialsOf } from '../lib/profile'
 
 const NAV_LINK_BASE =
-  'rounded-lg border px-3 py-2 text-label-lg whitespace-nowrap transition-colors lg:px-2.5 xl:px-3'
-const NAV_LINK_ACTIVE = 'border-outline-variant/40 bg-surface-container font-bold text-primary'
+  'relative rounded-lg px-3 py-2 text-label-lg whitespace-nowrap transition-colors lg:px-2.5 xl:px-3'
+const NAV_LINK_ACTIVE = 'font-bold text-primary'
+/** Latar menu aktif; berpindah halus antar menu lewat layoutId. */
+const NAV_PILL = 'absolute inset-0 rounded-lg border border-outline-variant/40 bg-surface-container'
 const NAV_LINK_IDLE =
-  'border-transparent text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface'
+  'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface'
 
 function navLinkClass({ isActive }: { isActive: boolean }) {
   return `${NAV_LINK_BASE} ${isActive ? NAV_LINK_ACTIVE : NAV_LINK_IDLE}`
@@ -25,7 +29,7 @@ const REGISTER_LINK_IDLE =
   'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface'
 const REGISTER_LINK_ACTIVE = 'bg-surface-container font-bold text-primary'
 const LOGIN_BUTTON_CLASS =
-  'flex items-center justify-center gap-1.5 rounded-full bg-primary-container px-5 py-2 whitespace-nowrap text-label-lg font-semibold text-on-primary shadow-sm transition-all hover:bg-primary'
+  'press flex items-center justify-center gap-1.5 rounded-full bg-primary-container px-5 py-2 whitespace-nowrap text-label-lg font-semibold text-on-primary shadow-sm transition-all hover:bg-primary'
 
 const MOBILE_MENU_ID = 'menu-utama-mobile'
 
@@ -99,12 +103,18 @@ function AccountMenu({ nama, email, canEditProfile, canShop, panelLabel, isLoggi
         <Icon name={isOpen ? 'expand_less' : 'expand_more'} className="shrink-0 text-[18px]" />
       </button>
 
+      <AnimatePresence>
       {isOpen && (
-        <div
+        <motion.div
+          key="menu-akun"
+          initial={{ opacity: 0, y: -8, scale: 0.97 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -6, scale: 0.98 }}
+          transition={{ duration: 0.18, ease: EASE_OUT }}
           id="menu-akun"
           role="menu"
           aria-label="Menu akun"
-          className="absolute top-full right-0 mt-2 w-64 rounded-2xl border border-outline-variant/30 bg-surface-container-lowest p-2 shadow-xl"
+          className="absolute top-full right-0 mt-2 w-64 origin-top-right rounded-2xl border border-outline-variant/30 bg-surface-container-lowest p-2 shadow-xl"
         >
           <div className="border-b border-surface-container-high px-3 pt-1 pb-3">
             <p className="truncate text-label-lg text-on-surface">{nama}</p>
@@ -145,8 +155,9 @@ function AccountMenu({ nama, email, canEditProfile, canShop, panelLabel, isLoggi
               </button>
             </div>
           </div>
-        </div>
+        </motion.div>
       )}
+      </AnimatePresence>
     </div>
   )
 }
@@ -164,6 +175,10 @@ export function Navbar() {
   const { requireLogin } = useLoginPrompt()
   const navigate = useNavigate()
   const [isLoggingOut, setIsLoggingOut] = useState(false)
+
+  const [isCompact, setIsCompact] = useState(false)
+  const { scrollY } = useScroll()
+  useMotionValueEvent(scrollY, 'change', (value) => setIsCompact(value > 24))
 
   const closeMenu = () => setIsMenuOpen(false)
 
@@ -200,8 +215,13 @@ export function Navbar() {
   }, [isMenuOpen])
 
   return (
-    <header className="fixed top-0 left-0 z-50 w-full border-b border-outline-variant/30 bg-surface-container-lowest/95 shadow-[0_1px_8px_rgba(0,0,0,0.04)] backdrop-blur-xl">
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-gutter px-margin-mobile sm:px-margin">
+    <motion.header
+      layoutRoot
+      className={`fixed top-0 left-0 z-50 w-full border-b border-outline-variant/30 bg-surface-container-lowest/95 backdrop-blur-xl transition-shadow duration-300 ${
+        isCompact ? 'shadow-[0_6px_24px_-8px_rgb(87_36_20/0.16)]' : 'shadow-[0_1px_8px_rgba(0,0,0,0.04)]'
+      }`}
+    >
+      <div className={`mx-auto flex ${isCompact ? 'h-16' : 'h-20'} transition-[height] duration-300 max-w-7xl items-center justify-between gap-gutter px-margin-mobile sm:px-margin`}>
         <Logo onClick={closeMenu} />
 
         {/* Desktop */}
@@ -215,7 +235,12 @@ export function Navbar() {
                 onClick={(event) => handleNavClick(event, item)}
                 className={navLinkClass}
               >
-                {item.label}
+                {({ isActive }) => (
+                  <>
+                    {isActive && <motion.span layoutId="nav-pill" className={NAV_PILL} transition={SPRING_SOFT} />}
+                    <span className="relative">{item.label}</span>
+                  </>
+                )}
               </NavLink>
             ))}
           </div>
@@ -280,8 +305,14 @@ export function Navbar() {
       </div>
 
       {/* Menu HP */}
+      <AnimatePresence>
       {isMenuOpen && (
-        <nav
+        <motion.nav
+          key="menu-hp"
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.2, ease: EASE_OUT }}
           id={MOBILE_MENU_ID}
           aria-label="Menu utama"
           className="border-t border-outline-variant/30 bg-surface-container-lowest px-margin-mobile pt-3 pb-5 shadow-md sm:px-margin lg:hidden"
@@ -295,7 +326,12 @@ export function Navbar() {
                 onClick={(event) => handleNavClick(event, item)}
                 className={navLinkClass}
               >
-                {item.label}
+                {({ isActive }) => (
+                  <>
+                    {isActive && <span className={NAV_PILL} />}
+                    <span className="relative">{item.label}</span>
+                  </>
+                )}
               </NavLink>
             ))}
           </div>
@@ -358,8 +394,9 @@ export function Navbar() {
               </Link>
             </div>
           )}
-        </nav>
+        </motion.nav>
       )}
-    </header>
+      </AnimatePresence>
+    </motion.header>
   )
 }

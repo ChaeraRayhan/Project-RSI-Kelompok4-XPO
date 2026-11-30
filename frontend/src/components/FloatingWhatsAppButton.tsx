@@ -1,17 +1,22 @@
+import { motion } from 'motion/react'
 import { Icon } from './Icon'
+import { SPRING_SOFT } from '../lib/motion'
 import { WHATSAPP_URL } from '../lib/site'
 
 /** Tombol WhatsApp melayang di pojok kanan bawah. */
 export function FloatingWhatsAppButton() {
   return (
-    <a
+    <motion.a
+      initial={{ opacity: 0, scale: 0.4 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ ...SPRING_SOFT, delay: 0.9 }}
       href={WHATSAPP_URL}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Hubungi kami lewat WhatsApp"
-      className="fixed right-6 bottom-6 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-whatsapp text-white shadow-xl transition-transform hover:scale-105 active:scale-95"
+      className="fixed right-6 bottom-6 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-whatsapp text-white press shadow-xl hover:scale-105"
     >
       <Icon name="chat" className="text-[30px]" />
-    </a>
+    </motion.a>
   )
 }

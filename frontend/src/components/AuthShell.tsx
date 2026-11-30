@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 import { Icon } from './Icon'
+import { Reveal } from './motion/Reveal'
+import { WordReveal } from './motion/WordReveal'
 
 interface AuthShellProps {
   /** Lencana kecil di kiri atas, mis. "Pemulihan Akun". */
@@ -20,14 +22,6 @@ interface AuthShellProps {
 export function AuthShell({ badge, heading, intro, aside, cardIcon, cardTitle, cardSubtitle, children }: AuthShellProps) {
   return (
     <section className="relative w-full overflow-hidden py-10 lg:py-16">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-40 -left-20 h-96 w-96 rounded-full bg-primary-container/15 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 right-0 h-80 w-80 rounded-full bg-secondary-container/30 blur-3xl"
-      />
 
       <div className="relative mx-auto max-w-7xl px-margin-mobile sm:px-margin">
         <div className="grid grid-cols-1 items-center gap-space-xl lg:grid-cols-2 lg:gap-gutter">
@@ -36,14 +30,14 @@ export function AuthShell({ badge, heading, intro, aside, cardIcon, cardTitle, c
               <Icon name="stars" className="text-[18px] text-primary" />
               <span className="text-label-sm font-bold tracking-wider text-primary uppercase">{badge}</span>
             </div>
-            <h1 className="mb-6 text-[34px] leading-[1.15] font-extrabold tracking-tight text-on-surface sm:text-[42px] lg:text-[46px]">
+            <WordReveal as="h1" mode="load" className="mb-6 text-[34px] leading-[1.15] font-extrabold tracking-tight text-on-surface sm:text-[42px] lg:text-[46px]">
               {heading}
-            </h1>
+            </WordReveal>
             <p className="max-w-xl text-[15px] leading-relaxed text-on-surface-variant sm:text-body-lg">{intro}</p>
             {aside}
           </div>
 
-          <div className="mx-auto w-full max-w-xl lg:max-w-none">
+          <Reveal y={24} delay={0.1} className="mx-auto w-full max-w-xl lg:max-w-none">
             <div className="relative rounded-2xl border border-surface-container-high/50 bg-surface-container-lowest p-6 shadow-xl sm:p-8">
               <div className="mb-6 flex items-center gap-3">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-container text-on-primary shadow-md">
@@ -56,7 +50,7 @@ export function AuthShell({ badge, heading, intro, aside, cardIcon, cardTitle, c
               </div>
               {children}
             </div>
-          </div>
+          </Reveal>
         </div>
       </div>
     </section>

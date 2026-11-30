@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { Icon } from '../components/Icon'
+import { Reveal } from '../components/motion/Reveal'
+import { WordReveal } from '../components/motion/WordReveal'
 import { PageHero } from '../components/PageHero'
 import { IMAGES } from '../lib/images'
 import {
@@ -145,7 +147,7 @@ export function AboutPage() {
           <div className="flex flex-col gap-6 lg:col-span-7 lg:pl-4">
             <div>
               <span className={EYEBROW}>Tentang Kami</span>
-              <h2 className={SECTION_TITLE}>Solusi Cetak &amp; Fotografi Modern Terpercaya di Salatiga</h2>
+              <WordReveal className={SECTION_TITLE}>Solusi Cetak &amp; Fotografi Modern Terpercaya di Salatiga</WordReveal>
               <p className="mt-3 text-body-md leading-relaxed text-on-surface-variant">
                 {SITE.name} adalah penyedia layanan fotografi dan percetakan digital profesional yang
                 berkomitmen menghadirkan kualitas terbaik. Kami memahami bahwa setiap foto bukan
@@ -173,11 +175,11 @@ export function AboutPage() {
               </div>
             </div>
 
-            <ul className="grid grid-cols-1 gap-4 pt-2 sm:grid-cols-2">
+            <Reveal as="ul" className="grid grid-cols-1 gap-4 pt-2 sm:grid-cols-2">
               {STRENGTHS.map((item) => (
                 <li
                   key={item.title}
-                  className="flex flex-col rounded-2xl border border-outline-variant/30 bg-surface-container-lowest p-5 shadow-sm transition-colors hover:border-primary/40"
+                  className="lift flex flex-col rounded-2xl border border-outline-variant/30 bg-surface-container-lowest p-5 shadow-sm hover:border-primary/40"
                 >
                   <div className="mb-3 flex items-center gap-3.5">
                     <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-outline-variant/20 bg-surface-container-low text-primary shadow-sm">
@@ -190,7 +192,7 @@ export function AboutPage() {
                   </p>
                 </li>
               ))}
-            </ul>
+            </Reveal>
           </div>
         </div>
       </section>
@@ -199,7 +201,7 @@ export function AboutPage() {
       <section className={`${SECTION_CONTAINER} py-14 lg:py-20`}>
         <div className="mb-8 flex flex-col">
           <span className={EYEBROW}>Lokasi &amp; Studio Fisik</span>
-          <h2 className={SECTION_TITLE}>Kunjungi Studio Kami di Salatiga</h2>
+          <WordReveal className={SECTION_TITLE}>Kunjungi Studio Kami di Salatiga</WordReveal>
           <p className="mt-1.5 max-w-2xl text-body-md text-on-surface-variant">
             Terletak di jantung kota Salatiga dengan akses mudah dijangkau dari berbagai sudut kota,
             fasilitas parkir luas, dan ruang ber-AC yang nyaman.
@@ -255,7 +257,7 @@ export function AboutPage() {
                 href={MAP_DIRECTIONS_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-label-lg text-on-primary shadow-sm transition-colors hover:bg-primary-container"
+                className="press flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-label-lg text-on-primary shadow-sm transition-colors hover:bg-primary-container"
               >
                 <Icon name="directions" className="text-[18px]" />
                 <span>Petunjuk Arah</span>
@@ -264,7 +266,7 @@ export function AboutPage() {
                 href={MAP_OPEN_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-11 items-center justify-center gap-1.5 rounded-xl border border-outline-variant/30 bg-surface-container-low px-4 text-label-lg text-primary transition-colors hover:bg-surface-container"
+                className="press flex h-11 items-center justify-center gap-1.5 rounded-xl border border-outline-variant/30 bg-surface-container-low px-4 text-label-lg text-primary transition-colors hover:bg-surface-container"
               >
                 <Icon name="open_in_new" className="text-[18px]" />
                 <span>Buka Peta</span>
@@ -290,21 +292,21 @@ export function AboutPage() {
         <div className={SECTION_CONTAINER}>
           <div className="mx-auto mb-12 max-w-2xl text-center">
             <span className={EYEBROW}>Terhubung Bersama Kami</span>
-            <h2 className={SECTION_TITLE}>Saluran Media Sosial &amp; Layanan Pelanggan</h2>
+            <WordReveal className={SECTION_TITLE}>Saluran Media Sosial &amp; Layanan Pelanggan</WordReveal>
             <p className="mt-2 text-body-md text-on-surface-variant">
               Ikuti karya terbaru, promo diskon cetak pelajar/mahasiswa, tips fotografi, atau
               konsultasikan pesanan Anda secara langsung.
             </p>
           </div>
 
-          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Reveal as="ul" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {SOCIALS.map((social) => (
               <li key={social.name} className="flex">
                 <a
                   href={social.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex w-full flex-col justify-between rounded-2xl border border-outline-variant/30 bg-surface-container-lowest p-5 shadow-sm transition-all hover:shadow-md"
+                  className="lift group flex w-full flex-col justify-between rounded-2xl border border-outline-variant/30 bg-surface-container-lowest p-5 shadow-sm"
                 >
                   <div>
                     <div
@@ -324,13 +326,13 @@ export function AboutPage() {
                     <span>{social.cta}</span>
                     <Icon
                       name="arrow_forward"
-                      className="text-[18px] transition-transform group-hover:translate-x-1"
+                      className="nudge text-[18px]"
                     />
                   </div>
                 </a>
               </li>
             ))}
-          </ul>
+          </Reveal>
         </div>
       </section>
     </div>
@@ -374,7 +376,7 @@ function StudioPhoto() {
       alt="Ruang display dan konsultasi Xpress Photo Salatiga"
       loading="lazy"
       onError={() => setIsMissing(true)}
-      className="h-[320px] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 sm:h-[420px]"
+      className="h-[320px] w-full photo-zoom object-cover sm:h-[420px]"
     />
   )
 }
