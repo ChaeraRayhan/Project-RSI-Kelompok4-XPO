@@ -140,7 +140,7 @@ mencatat bucket logis `public`/`private` sesuai skema backend.
 ## 6. Verifikasi
 
 ```powershell
-cd D:\project-rsi-xpo\backend
+cd D:\Project-RSI-Kelompok4-XPO\backend
 npx tsc --noEmit
 npx tsx --test tests/unit/rules.test.ts
 npm run test:smoke
