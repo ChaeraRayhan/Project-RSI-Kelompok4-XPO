@@ -1,0 +1,19 @@
+# Dependency & build
+node_modules/
+dist/
+*.log
+
+# Secrets (file .env asli tidak boleh di-push; .env.example tetap ikut)
+.env
+.env.*
+!.env.example
+
+# Database: skrip SQL ikut di-push, kecuali yang berisi password dan backup
+/db/backup/
+/db/01-create-database-and-user.sql
+
+# OS / editor
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
