@@ -19,7 +19,7 @@ GO
 -- =========================================================
 
 DECLARE @pw NVARCHAR(255) =
-N'$2a$12$dvoYFgdVXpz0rgzaaN6wROWNkgK/nA/xtZKuLwSeNwdE7mWtlG1vy';
+N'$2a$12$4Ln4Qq517zqZRNM6b0//B.4hroPa.IRpX19SUq2Du04kKxtiUVa.u';
 
 IF NOT EXISTS (SELECT 1 FROM dbo.USERS WHERE email = N'superadmin@gmail.com')
     INSERT INTO dbo.USERS (email, password_hash, role, status)

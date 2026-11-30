@@ -12,6 +12,7 @@ import { profileApi } from '../lib/api'
 import { missingProfileFields } from '../lib/profile'
 import { toApiError } from '../lib/errors'
 import { ROUTES } from '../lib/navigation'
+import { scrollToElement } from '../lib/smoothScroll'
 import type { Profile } from '../types/profile'
 
 /*
@@ -54,7 +55,7 @@ export function ProfilePage() {
   useEffect(() => {
     if (!profile || !wantsPassword) return
     const panel = document.getElementById('keamanan-akun')
-    panel?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    scrollToElement(panel)
     document.getElementById('sandi-passwordLama')?.focus({ preventScroll: true })
   }, [profile, wantsPassword])
 
