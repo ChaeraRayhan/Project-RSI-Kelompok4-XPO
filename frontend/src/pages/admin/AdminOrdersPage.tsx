@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
   ADMIN_CARD,
@@ -24,6 +24,7 @@ import { formatDateTime, formatRupiah } from '../../lib/format'
 import { ROUTES } from '../../lib/navigation'
 import { ORDER_STATUS_TONES, orderIdFromSearch } from '../../lib/orders'
 import { ORDER_STATUS_LABELS, PAYMENT_STATUS_LABELS, formatFileSize, printServiceOf } from '../../lib/printing'
+import { SITE, customerWhatsappUrl } from '../../lib/site'
 import { validateOptionalNote, validateRejectNote } from '../../lib/validation'
 import type { OrderDetail, OrderStatus, PaymentStatus } from '../../types/order'
 
@@ -31,7 +32,7 @@ import type { OrderDetail, OrderStatus, PaymentStatus } from '../../types/order'
  * Kelola Pesanan & Pembayaran (admin & super_admin; SRS FR-014, FR-015, FR-019). TERSAMBUNG KE BACKEND.
  *   Angka ringkas : GET /payments?status=menunggu&per_page=1, GET /orders?status=…&per_page=1 (meta.total)
  *   Antrean       : GET /payments?status=menunggu (paling lama di atas; berisi nama pelanggan)
- *   Nama pelanggan: GET /payments?status=semua&per_page=100 (daftar pesanan backend tidak membawa nama)
+ *   Pelanggan     : namaCustomer di GET /orders; nama, No. HP, email di GET /orders/{id}.pelanggan (hanya untuk staf)
  *   Tabel         : GET /orders?status=&page=&per_page=10 (staf melihat semua pesanan)
  *   Detail        : GET /orders/{id} + GET /orders/{id}/tracking; berkas cetak GET /order-files/{id}
  *   Verifikasi    : PATCH /payments/{id}/verify (setujui → pesanan "diterima" + notifikasi; tolak → alasan wajib)
@@ -106,7 +107,6 @@ export function AdminOrdersPage() {
   }, [refreshKey])
 
   const queue = useApiData(() => adminPaymentApi.list('menunggu', 1, 5), [refreshKey])
-  const names = useApiData(() => adminPaymentApi.list('semua', 1, 100), [refreshKey])
   const orders = useApiData(
     () => orderApi.list({ status: filter === 'semua' ? undefined : filter, page, per_page: PER_PAGE }),
     [filter, page, refreshKey],
@@ -117,21 +117,12 @@ export function AdminOrdersPage() {
     selectedId !== null,
   )
 
-  /** orderId → nama pelanggan (dari daftar pembayaran). */
-  const customerNames = useMemo(() => {
-    const map = new Map<number, string>()
-    for (const payment of [...(names.data?.data ?? []), ...(queue.data?.data ?? [])]) {
-      if (payment.namaCustomer) map.set(payment.orderId, payment.namaCustomer)
-    }
-    return map
-  }, [names.data, queue.data])
-
   const keyword = search.trim().toLowerCase()
   const visibleOrders = (orders.data?.data ?? []).filter(
     (order) =>
       !keyword ||
       order.nomorPesanan.toLowerCase().includes(keyword) ||
-      (customerNames.get(order.id) ?? '').toLowerCase().includes(keyword),
+      (order.namaCustomer ?? '').toLowerCase().includes(keyword),
   )
 
   function changeFilter(next: Filter) {
@@ -306,7 +297,7 @@ export function AdminOrdersPage() {
                       className={`border-t border-outline-variant/40 ${row.id === selectedId ? 'bg-primary-fixed/25' : index % 2 === 1 ? 'bg-surface-container-low/40' : ''}`}
                     >
                       <td className="px-4 py-3 font-semibold text-on-surface">{row.nomorPesanan}</td>
-                      <td className="px-4 py-3 text-on-surface">{customerNames.get(row.id) ?? '—'}</td>
+                      <td className="px-4 py-3 text-on-surface">{row.namaCustomer ?? '—'}</td>
                       <td className="px-4 py-3 text-on-surface-variant">{formatDateTime(row.createdAt)}</td>
                       <td className="px-4 py-3 text-on-surface">{row.metodePengambilan === 'kirim' ? 'Dikirim' : 'Ambil di studio'}</td>
                       <td className="px-4 py-3 text-right font-semibold text-on-surface">{formatRupiah(row.totalHarga)}</td>
@@ -351,7 +342,6 @@ export function AdminOrdersPage() {
             key={order.id}
             order={order}
             riwayat={tracking.riwayat}
-            customerName={customerNames.get(order.id) ?? null}
             onChanged={refresh}
           />
         )}
@@ -363,13 +353,16 @@ export function AdminOrdersPage() {
 interface OrderManagerProps {
   order: OrderDetail
   riwayat: { status: OrderStatus; catatan: string | null; waktu: string }[]
-  customerName: string | null
   onChanged: () => void
 }
 
 /** Dua panel seperti desain: Verifikasi Pembayaran + Status & Kabar Pelanggan, lalu rincian & riwayat. */
-function OrderManager({ order, riwayat, customerName, onChanged }: OrderManagerProps) {
+function OrderManager({ order, riwayat, onChanged }: OrderManagerProps) {
   const payment = order.pembayaran ?? null
+  const customer = order.pelanggan ?? null
+  const whatsapp = customer?.noHp
+    ? customerWhatsappUrl(customer.noHp, `Halo ${customer.nama}, kami dari ${SITE.name} terkait pesanan ${order.nomorPesanan}.`)
+    : null
   const next = nextOrderStatus(order.status, order.metodePengambilan)
   const canCancel = STAFF_CANCELLABLE_STATUSES.includes(order.status)
 
@@ -498,7 +491,7 @@ function OrderManager({ order, riwayat, customerName, onChanged }: OrderManagerP
             {order.nomorPesanan}
           </h2>
           <p className="text-body-sm text-on-surface-variant">
-            {customerName ?? (order.userId ? `Pelanggan #${order.userId}` : 'Pelanggan')} • Dipesan {formatDateTime(order.createdAt)}
+            {customer?.nama ?? (order.userId ? `Pelanggan #${order.userId}` : 'Pelanggan')} • Dipesan {formatDateTime(order.createdAt)}
           </p>
         </div>
         <StatusChip status={order.status} />
@@ -600,6 +593,37 @@ function OrderManager({ order, riwayat, customerName, onChanged }: OrderManagerP
           <h3 id="status-heading" className="text-headline-sm text-on-surface">
             Status & Kabar Pelanggan
           </h3>
+          {customer && (
+            <div className="flex flex-col gap-2 rounded-xl bg-surface-container-low/60 p-4 text-body-sm">
+              <p className="text-label-md text-on-surface">Kontak Pelanggan</p>
+              <dl className="flex flex-col gap-1.5">
+                <div className="flex justify-between gap-3">
+                  <dt className="text-on-surface-variant">Nama</dt>
+                  <dd className="text-right break-words text-on-surface">{customer.nama}</dd>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <dt className="text-on-surface-variant">No. HP</dt>
+                  <dd className="text-right text-on-surface">{customer.noHp ?? 'Belum diisi'}</dd>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <dt className="text-on-surface-variant">Email</dt>
+                  <dd className="min-w-0 text-right break-all text-on-surface">{customer.email}</dd>
+                </div>
+              </dl>
+              {whatsapp && (
+                <a
+                  href={whatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 self-start text-label-md text-primary-container hover:underline"
+                >
+                  <Icon name="chat" className="text-[18px]" />
+                  Hubungi lewat WhatsApp
+                </a>
+              )}
+            </div>
+          )}
+
           <dl className="flex flex-col gap-2 text-body-sm">
             <div className="flex justify-between gap-3">
               <dt className="text-on-surface-variant">Status sekarang</dt>
@@ -704,11 +728,17 @@ function OrderManager({ order, riwayat, customerName, onChanged }: OrderManagerP
                     {item.files.map((file) => (
                       <li key={file.id} className="flex items-center gap-2 rounded-lg bg-surface-container-low/60 px-3 py-2 text-body-sm">
                         <Icon name="image" className="text-[18px] text-secondary" />
-                        <span className="min-w-0 flex-1 truncate text-on-surface" title={file.namaAsli}>
-                          {file.namaAsli}
-                        </span>
-                        <span className="hidden text-on-surface-variant sm:inline">
-                          {printServiceOf(file.jenisLayanan).label} • {formatFileSize(file.ukuranByte)}
+                        <span className="flex min-w-0 flex-1 flex-col">
+                          <span className="truncate text-on-surface" title={file.namaAsli}>
+                            {file.namaAsli}
+                          </span>
+                          <span className="font-semibold text-primary">
+                            {file.ukuranCetak ?? 'Ukuran belum diisi'} • {file.jenisKertas ?? 'Kertas belum diisi'} •{' '}
+                            {file.jumlahCetak != null ? `${file.jumlahCetak} lembar` : 'Jumlah belum diisi'}
+                          </span>
+                          <span className="text-on-surface-variant">
+                            {printServiceOf(file.jenisLayanan).label} • {formatFileSize(file.ukuranByte)}
+                          </span>
                         </span>
                         <button type="button" onClick={() => openFile(file.id)} className="shrink-0 text-label-md text-primary-container hover:underline">
                           Unduh

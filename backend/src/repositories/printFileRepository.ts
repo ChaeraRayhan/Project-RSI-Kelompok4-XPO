@@ -171,8 +171,12 @@ export class PrintFileRepository {
         jenisLayanan: printFiles.jenisLayanan,
         namaAsli: printFiles.namaAsli,
         ukuranByte: printFiles.ukuranByte,
+        ukuranCetak: printFiles.ukuranCetak,
+        jenisKertas: printFiles.jenisKertas,
+        jumlahCetak: printFiles.jumlahCetak,
       })
       .from(printFiles)
-      .where(inArray(printFiles.orderItemId, orderItemIds));
+      .where(inArray(printFiles.orderItemId, orderItemIds))
+      .orderBy(asc(printFiles.id));
   }
 }

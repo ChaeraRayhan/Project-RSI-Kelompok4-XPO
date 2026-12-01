@@ -800,6 +800,8 @@ export const swaggerSpec = {
         alamatKirim: str({ nullable: true }),
         totalHarga: num(),
         createdAt: str({ format: 'date-time' }),
+        namaCustomer: str({ description: 'Hanya di daftar pesanan untuk admin dan super admin.' }),
+        pelanggan: obj({ nama: str(), noHp: str({ nullable: true }), alamat: str({ nullable: true }), email: str() }, []),
       }),
       PrintFile: obj({
         id: int(),

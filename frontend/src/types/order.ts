@@ -19,6 +19,10 @@ export interface OrderFile {
   jenisLayanan: PrintService
   namaAsli: string
   ukuranByte: number
+  /** Spesifikasi cetak; null pada data lama yang belum mengisinya. */
+  ukuranCetak: string | null
+  jenisKertas: string | null
+  jumlahCetak: number | null
 }
 
 export interface OrderItem {
@@ -44,6 +48,13 @@ export interface OrderPayment {
   createdAt: string
 }
 
+export interface OrderCustomer {
+  nama: string
+  noHp: string | null
+  alamat: string | null
+  email: string
+}
+
 /** data dari GET /api/v1/orders/{id} (bagian yang dipakai frontend). */
 export interface OrderDetail {
   id: number
@@ -57,6 +68,8 @@ export interface OrderDetail {
   catatan?: string | null
   /** Pemilik pesanan (dipakai panel admin bila nama pelanggan tidak tersedia). */
   userId?: number
+  /** Kontak pemesan, hanya dikirim ke admin & super_admin. */
+  pelanggan?: OrderCustomer | null
   createdAt: string
   items: OrderItem[]
   pembayaran?: OrderPayment | null
@@ -115,6 +128,8 @@ export interface OrderSummary {
   metodePengambilan: PickupMethod
   alamatKirim: string | null
   createdAt: string
+  /** Nama pemesan, hanya dikirim ke admin & super_admin. */
+  namaCustomer?: string
 }
 
 /** Body POST /api/v1/orders (checkout seluruh keranjang). */
