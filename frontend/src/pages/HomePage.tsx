@@ -33,7 +33,7 @@ const FEATURE_BADGES = [
 ]
 
 const STATS = [
-  { value: '15+', label: 'Tahun Melayani Salatiga', note: 'Sejak era analog hingga digital lab' },
+  { value: '5+', label: 'Tahun Melayani Salatiga', note: 'Sejak era analog hingga digital lab' },
   { value: '50rb+', label: 'Momen Tercetak', note: 'Wisuda, keluarga, dan komersil' },
   { value: '100%', label: 'Garansi Warna Presisi', note: 'Tinta pigment asli non-luntur' },
   { value: '30+', label: 'Pilihan Pigura & Frame', note: 'Kayu solid, fiber minimalis & kanvas' },
