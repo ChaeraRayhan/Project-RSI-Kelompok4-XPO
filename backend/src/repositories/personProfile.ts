@@ -12,11 +12,16 @@ import { users } from '../db/schema.ts';
  */
 type PersonColumn = 'nama' | 'no_hp' | 'alamat';
 
+// Sengaja sql.raw, bukan users.id / users.role: pada SELECT satu tabel Drizzle membuang
+// nama tabel dari kolom, sehingga [id] di dalam subquery menjadi PELANGGAN.id / PEGAWAI.id.
+const USER_ID = sql.raw('[USERS].[id]');
+const USER_ROLE = sql.raw('[USERS].[role]');
+
 function personColumn(column: PersonColumn): SQL<string | null> {
   const col = sql.raw(column);
-  return sql<string | null>`(CASE WHEN ${users.role} = 'customer'
-    THEN (SELECT p.${col} FROM dbo.PELANGGAN p WHERE p.user_id = ${users.id})
-    ELSE (SELECT g.${col} FROM dbo.PEGAWAI g WHERE g.user_id = ${users.id}) END)`;
+  return sql<string | null>`(CASE WHEN ${USER_ROLE} = 'customer'
+    THEN (SELECT p.${col} FROM dbo.PELANGGAN p WHERE p.user_id = ${USER_ID})
+    ELSE (SELECT g.${col} FROM dbo.PEGAWAI g WHERE g.user_id = ${USER_ID}) END)`;
 }
 
 /** Nama orang pemilik akun. Jatuh ke email bila data orang belum ada, agar tidak pernah NULL. */
