@@ -15,13 +15,9 @@ export const IMAGES = {
   // Tautan generator lama sudah mati (403), diganti foto asli toko.
   HOME_HERO: '/images/xpo-toko.jpg',
   SERVICE_PRINT: '/images/service-cetak-foto.jpg',
-  SERVICE_STICKER:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuAF80vFhBwpSjAMHhn0MLNUixKK1__6OD2xA7wWAdaNpNyjfLkoZVEQwE2cuZMUUfaVu3l9j-VoDT0uJDrPhMZP-hgloupi6LTFmp-h9kEHbzsa6--68n0yzzFhLX8dOKxc_saZIQ9IdPL9HGVD-b5RII2eohUpxEUIdtUAQBaH2WdQX3N8l01osRBVXvoCKh59AERcbJhelgh67YeXEG7N6gHhTEwxuf4I_efcTy7_',
-  SERVICE_FRAME:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuAA63IHCYGnkrD9S1ICFfcHDoGO8tmZ0c4lrkmEpnFqENEvaeAAYWy4SGWzcc8ySl7KRl17BuvneuFpwd8uTZ8opDwoc-ct2BRzqQnZzWoRP6ev_pfLLmbDeCq3zUMLUKovXLKvK6RyzuBpqhuziQ-ESUN0kBLk0CciRCrvyO_VgJ4Ck7H1lX0XUtFC-ujc-tKpfaZGrtnAwP8JE2C9f2Q7Gt5HzyjBfKi1I6d3o74b',
-  SERVICE_ALBUM:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuAgoYylFmLZ-dkQHTQatutG-APY450g5ayHNnc5cSkg7QNKthSFDD9skAGNIBPgVGpx0GwlzwVS_agqJBlmXDWix49gPt0JNIMFiEAn383d_ci39mMfdLg0Icq8rjuYz4BOEpsfyk8M0YNsfWFl9PQQ9SnlDwKqE8pq-hEPVvOzHnpDjkUvRpe09wzfDjx7YJGVlgx_B6b3-AHpnFqKCNJEZcwlpvBItHkxanDYfDJJ',
-  SERVICE_LASER:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuAvV3RsmMHiTx91hq-CHzWrQtux4whjp3uDxGDNkyVv1F_lzFyfA8hYPdoVtugaDUQnr7F_tH4Zst9NwinpV_IqFKbDB3Vs0VrFNQupdQasyPrLUUCidBp56tI4qA6YfZ41ITo-Q5xJy1XVAbDAJbqzZ97DxgQsA1iLqS6db6LEIRawbb1gxS_UWShuKNnwkViL9lAPLOy8UwIcp9gLsybEcnLLGsfYgQF5lLWt1dhT',
+  SERVICE_STICKER: '/images/service-stiker.jpg',
+  SERVICE_FRAME: '/images/service-frame.jpg',
+  SERVICE_ALBUM: '/images/service-album.jpg',
+  SERVICE_LASER: '/images/service-laser.jpg',
   SERVICE_STUDIO: '/images/service-studio.jpg',
 }
