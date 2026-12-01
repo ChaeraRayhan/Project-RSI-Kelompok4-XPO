@@ -146,7 +146,7 @@ export function AdminCatalogPage() {
     setSuccess(null)
     try {
       const payload = toProductPayload(values)
-      const saved = isNew ? await adminProductApi.create(payload, image as File) : await adminProductApi.update(editing.id, payload, image)
+      const saved = isNew ? await adminProductApi.create(payload, image as File) : await adminProductApi.update(editing.id, { ...payload, stokAwal: editing.stok }, image)
       // Berhasil → editor ditutup, form dikosongkan, daftar dimuat ulang, dan baris produk itu disorot sebentar.
       setIsEditorOpen(false)
       setEditing(null)
@@ -161,6 +161,13 @@ export function AdminCatalogPage() {
       const fieldErrors: ProductErrors = {}
       for (const detail of apiError.details) {
         if ((PRODUCT_FIELD_ORDER as string[]).includes(detail.field)) fieldErrors[detail.field as ProductField] = detail.message
+      }
+      if (apiError.code === 'ERR-STK-01' && editing) {
+        fieldErrors.stok = apiError.message
+        // Stok terbaru menjadi patokan simpan berikutnya; angka yang diketik admin tidak diubah.
+        const fresh = await catalogApi.product(editing.id).catch(() => null)
+        if (fresh) setEditing(fresh)
+        refresh()
       }
       if (apiError.code === 'ERR-CNF-01') fieldErrors.nama = apiError.message
       if (['ERR-UGP-01', 'ERR-UGP-02'].includes(apiError.code)) fieldErrors.gambar = apiError.message

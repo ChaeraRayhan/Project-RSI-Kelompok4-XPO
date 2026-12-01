@@ -353,7 +353,7 @@ export const swaggerSpec = {
         responses: { 200: success('Detail produk berhasil diambil', ref('Product')), ...COMMON_ERRORS },
       }),
       put: op({
-        summary: 'Ubah produk (gambar opsional)',
+        summary: 'Ubah produk (gambar opsional; stokAwal opsional, 409 ERR-STK-01 bila stok sudah berubah)',
         tag: 'Produk',
         auth: true,
         params: ['id'],

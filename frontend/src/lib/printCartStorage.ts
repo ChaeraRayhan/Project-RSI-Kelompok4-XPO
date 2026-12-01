@@ -1,4 +1,5 @@
 import type { PrintJob } from './printCart'
+import { specForProduct } from './printing'
 import type { PrintSpec } from './printing'
 
 /*
@@ -60,6 +61,7 @@ export async function loadPrintJobs(userId: number): Promise<PrintJob[]> {
   const stored = (await run<StoredJob[] | undefined>('readonly', (store) => store.get(userId))) ?? []
   return stored.map((job) => ({
     ...job,
+    spec: specForProduct(job.spec, job.product.nama),
     files: job.files.map((file) => ({ ...file, previewUrl: URL.createObjectURL(file.file) })),
   }))
 }
@@ -89,7 +91,8 @@ export interface StoredFailedUpload {
 const failedKey = (userId: number, orderId: number) => `${userId}:${orderId}`
 
 export async function loadFailedUploads(userId: number, orderId: number): Promise<StoredFailedUpload[]> {
-  return (await run<StoredFailedUpload[] | undefined>('readonly', (store) => store.get(failedKey(userId, orderId)), FAILED_STORE)) ?? []
+  const stored = (await run<StoredFailedUpload[] | undefined>('readonly', (store) => store.get(failedKey(userId, orderId)), FAILED_STORE)) ?? []
+  return stored.map((item) => ({ ...item, spec: specForProduct(item.spec, item.productName) }))
 }
 
 /** Simpan daftar berkas gagal; daftar kosong → data pesanan ini dihapus. */

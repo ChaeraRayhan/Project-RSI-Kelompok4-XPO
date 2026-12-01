@@ -5,6 +5,7 @@ import { Photo } from './Photo'
 import { isLowStock, specSummary } from '../lib/catalog'
 import { formatRupiah } from '../lib/format'
 import { ROUTES } from '../lib/navigation'
+import { printServiceForProduct } from '../lib/printing'
 import type { Product } from '../types/catalog'
 
 interface ProductCardProps {
@@ -22,6 +23,8 @@ export function ProductCard({ product, categoryName, onShowDetail, onOrder }: Pr
   const lowStock = isLowStock(product)
   const outOfStock = product.stok <= 0
   const summary = specSummary(product)
+  // Produk cetak dipesan lewat Percetakan supaya fotonya ikut diunggah.
+  const isPrint = printServiceForProduct(product.nama, categoryName) !== null
   const [orderState, setOrderState] = useState<'idle' | 'busy' | 'done'>('idle')
 
   // Tanda centang tampil sebentar lalu tombol kembali seperti semula.
@@ -114,10 +117,10 @@ export function ProductCard({ product, categoryName, onShowDetail, onOrder }: Pr
               className="flex h-10 items-center justify-center gap-1 rounded-xl bg-primary-container text-label-md text-on-primary shadow-[0_4px_12px_-2px_rgba(163,59,43,0.3)] transition-all hover:bg-primary disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Icon
-                name={orderState === 'busy' ? 'progress_activity' : orderState === 'done' ? 'check' : 'shopping_cart'}
+                name={orderState === 'busy' ? 'progress_activity' : orderState === 'done' ? 'check' : isPrint ? 'add_photo_alternate' : 'shopping_cart'}
                 className={`text-[16px] ${orderState === 'busy' ? 'animate-spin' : ''}`}
               />
-              {orderState === 'done' ? 'Ditambah' : 'Pesan'}
+              {orderState === 'done' ? 'Ditambah' : isPrint ? 'Cetak' : 'Pesan'}
             </button>
           </div>
         </div>

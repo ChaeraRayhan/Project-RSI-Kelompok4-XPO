@@ -11,6 +11,8 @@ const config: mssql.config = {
   options: {
     encrypt: env.db.encrypt,
     trustServerCertificate: env.db.trustServerCertificate,
+    // Kolom waktu diisi SYSDATETIME() (waktu lokal server), bukan UTC. Zona waktu Node dan SQL Server harus sama.
+    useUTC: false,
   },
   pool: { max: 10, min: 0, idleTimeoutMillis: 30000 },
 };

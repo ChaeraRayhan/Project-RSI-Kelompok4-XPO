@@ -26,6 +26,8 @@ import {
   draftKeyOf,
   formatFileSize,
   printServiceOf,
+  sizesForProduct,
+  specForProduct,
   suggestPrintService,
   toPrintFilePayload,
   validatePrintFile,
@@ -73,7 +75,7 @@ function initialSpecs(order: OrderDetail): Record<number, PrintSpec> {
   return Object.fromEntries(
     order.items.map((item) => {
       const uploaded = item.files[0]?.jenisLayanan
-      return [item.id, defaultPrintSpec(uploaded ?? suggestPrintService(item.namaProduk))]
+      return [item.id, specForProduct(defaultPrintSpec(uploaded ?? suggestPrintService(item.namaProduk)), item.namaProduk)]
     }),
   )
 }
@@ -179,10 +181,14 @@ export function OrderFilesPage() {
   }
 
   const activeItem = order.items.find((item) => item.id === activeItemId) ?? order.items[0]
-  const activeSpec = specs[activeItem.id] ?? defaultPrintSpec(suggestPrintService(activeItem.namaProduk))
+  const activeSpec = specForProduct(specs[activeItem.id] ?? defaultPrintSpec(suggestPrintService(activeItem.namaProduk)), activeItem.namaProduk)
   const activeService = printServiceOf(activeSpec.jenisLayanan)
   const activeDrafts = drafts[activeItem.id] ?? []
-  const remaining = MAX_FILES_PER_ITEM - activeItem.files.length - activeDrafts.length
+  // Total lembar semua berkas tidak boleh melebihi jumlah yang dibayar (backend: 409 ERR-UFT-05).
+  const uploadedCopies = activeItem.files.reduce((sum, file) => sum + (file.jumlahCetak ?? 1), 0)
+  const draftCopies = activeDrafts.reduce((sum, draft) => sum + draft.jumlahCetak, 0)
+  const remainingCopies = Math.max(0, activeItem.qty - uploadedCopies - draftCopies)
+  const remaining = Math.min(MAX_FILES_PER_ITEM - activeItem.files.length - activeDrafts.length, remainingCopies)
   const visibleDrafts = showAll ? activeDrafts : activeDrafts.slice(0, VISIBLE_FILES)
   const activeBytes = activeDrafts.reduce((sum, draft) => sum + draft.file.size, 0)
 
@@ -221,7 +227,11 @@ export function OrderFilesPage() {
       const reason =
         validatePrintFile(file) ??
         (existingKeys.has(key) ? 'File yang sama sudah ada di daftar.' : null) ??
-        (slots <= 0 ? `Melewati batas ${MAX_FILES_PER_ITEM} file untuk item ini.` : null)
+        (slots <= 0
+          ? remainingCopies <= accepted.length
+            ? `Jumlah cetak sudah mencapai ${activeItem.qty} lembar yang dipesan.`
+            : `Melewati batas ${MAX_FILES_PER_ITEM} file untuk item ini.`
+          : null)
       if (reason) {
         refused.push({ name: file.name, reason })
         continue
@@ -257,12 +267,15 @@ export function OrderFilesPage() {
 
   function changeCopies(key: string, copies: number) {
     updateActiveDrafts((list) =>
-      list.map((draft) => (draft.key === key ? { ...draft, jumlahCetak: clampCopies(copies) } : draft)),
+      list.map((draft) =>
+        draft.key === key ? { ...draft, jumlahCetak: Math.min(clampCopies(copies), draft.jumlahCetak + remainingCopies) } : draft,
+      ),
     )
   }
 
   function applyCopiesToAll() {
-    const copies = clampCopies(bulkCopies)
+    const share = Math.floor((activeItem.qty - uploadedCopies) / Math.max(1, activeDrafts.length))
+    const copies = Math.max(MIN_PRINT_COPIES, Math.min(clampCopies(bulkCopies), share))
     updateActiveDrafts((list) => list.map((draft) => ({ ...draft, jumlahCetak: copies })))
   }
 
@@ -291,7 +304,7 @@ export function OrderFilesPage() {
     let uploadedCopies = 0
     const nextFailures: Record<string, string> = {}
     for (const [index, { item, draft }] of jobs.entries()) {
-      const spec = specs[item.id] ?? defaultPrintSpec(suggestPrintService(item.namaProduk))
+      const spec = specForProduct(specs[item.id] ?? defaultPrintSpec(suggestPrintService(item.namaProduk)), item.namaProduk)
       try {
         await orderApi.uploadFile(order.id, draft.file, toPrintFilePayload(item.id, spec, draft.jumlahCetak))
         uploadedFiles += 1
@@ -491,7 +504,7 @@ export function OrderFilesPage() {
                     onChange={(event) => changeSpec('ukuranCetak', event.target.value)}
                     className={`${inputClass(false)} h-11 cursor-pointer px-3`}
                   >
-                    {activeService.sizes.map((size) => (
+                    {sizesForProduct(activeSpec.jenisLayanan, activeItem.namaProduk).map((size) => (
                       <option key={size} value={size}>
                         {size}
                       </option>
@@ -558,6 +571,9 @@ export function OrderFilesPage() {
                     {activeDrafts.length > 0
                       ? `${activeDrafts.length} file dipilih • Total ${formatFileSize(activeBytes)}`
                       : 'Belum ada file baru untuk item ini.'}
+                  </p>
+                  <p className="text-body-sm text-on-surface-variant">
+                    Jatah cetak: {uploadedCopies + draftCopies} dari {activeItem.qty} lembar yang dipesan.
                   </p>
                 </div>
                 {activeDrafts.length > 0 && (
