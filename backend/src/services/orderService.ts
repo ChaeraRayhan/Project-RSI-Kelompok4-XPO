@@ -114,8 +114,13 @@ export class OrderService {
   async list(user: AuthUser, query: OrderListQuery) {
     const userId = this.canViewAllOrders(user) ? undefined : user.id;
     const result = await this.orderRepository.findMany(userId, query);
+    // Nama pemesan hanya untuk staf.
+    const isStaff = this.canViewAllOrders(user);
     return {
-      data: result.rows.map((order) => this.toOrderDto(order)),
+      data: result.rows.map(({ namaCustomer, ...order }) => ({
+        ...this.toOrderDto(order),
+        ...(isStaff ? { namaCustomer } : {}),
+      })),
       meta: buildMeta(query.page, query.limit, Number(result.total)),
     };
   }

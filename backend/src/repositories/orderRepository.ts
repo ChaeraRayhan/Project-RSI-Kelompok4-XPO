@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, getColumns, sql } from 'drizzle-orm';
 import { getDb } from '../db/index.ts';
 import {
   auditLogs,
@@ -21,7 +21,7 @@ import type {
   UpdateOrderStatusInput,
 } from '../validators/orderValidator.ts';
 import type { DeliveryMethod, OrderStatusValue } from '../services/orderStatusRules.ts';
-import { personNamaOrNull } from './personProfile.ts';
+import { personFields, personNama, personNamaOrNull } from './personProfile.ts';
 
 export class CartEmptyError extends Error {
   constructor() {
@@ -274,8 +274,9 @@ export class OrderRepository {
 
     const [rows, countRows] = await Promise.all([
       db
-        .select()
+        .select({ ...getColumns(orders), namaCustomer: personNama() })
         .from(orders)
+        .innerJoin(users, eq(orders.userId, users.id))
         .where(where)
         .orderBy(desc(orders.createdAt), desc(orders.id))
         .offset(offset)
@@ -302,7 +303,16 @@ export class OrderRepository {
     const order = rows[0];
     if (!order) return undefined;
 
-    const [items, statusHistory, paymentRows] = await Promise.all([
+    // Kontak pemesan hanya untuk staf (userId tidak dibatasi); customer melihat pesanannya sendiri.
+    const customerQuery =
+      userId === undefined
+        ? db
+            .select({ ...personFields(), email: users.email })
+            .from(users)
+            .where(eq(users.id, order.userId))
+        : Promise.resolve([]);
+
+    const [items, statusHistory, paymentRows, customerRows] = await Promise.all([
       db
         .select({
           id: orderItems.id,
@@ -333,6 +343,7 @@ export class OrderRepository {
         .orderBy(desc(payments.createdAt), desc(payments.id))
         .offset(0)
         .fetch(1),
+      customerQuery,
     ]);
 
     const printFilesForItems = await new PrintFileRepository().listForOrderItems(
@@ -350,15 +361,11 @@ export class OrderRepository {
       items: items.map((item) => ({
         ...item,
         files: (filesByItem.get(item.id) ?? []).map(
-          ({ id, jenisLayanan, namaAsli, ukuranByte }) => ({
-            id,
-            jenisLayanan,
-            namaAsli,
-            ukuranByte,
-          }),
+          ({ orderItemId: _orderItemId, ...file }) => file,
         ),
       })),
       pembayaran: paymentRows[0] ?? null,
+      ...(userId === undefined ? { pelanggan: customerRows[0] ?? null } : {}),
       statusHistory,
     };
   }

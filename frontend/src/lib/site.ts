@@ -49,6 +49,13 @@ export const SITE = {
 
 export const WHATSAPP_URL = `https://wa.me/${SITE.whatsapp.number}`
 
+/** Link WhatsApp ke nomor pelanggan (08… / +62…); null bila nomornya tidak dikenali. */
+export function customerWhatsappUrl(phone: string, message: string): string | null {
+  const digits = phone.replace(/\D/g, '')
+  const number = digits.startsWith('0') ? `62${digits.slice(1)}` : digits
+  return /^628\d{7,12}$/.test(number) ? `https://wa.me/${number}?text=${encodeURIComponent(message)}` : null
+}
+
 /** Link WhatsApp dengan pesan pembuka yang sudah terisi. */
 export function whatsappUrl(message: string) {
   return `${WHATSAPP_URL}?text=${encodeURIComponent(message)}`
