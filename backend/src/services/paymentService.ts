@@ -1,7 +1,6 @@
 import { AppError } from '../errors/AppError.ts';
 import { NotFoundError } from '../errors/NotFoundError.ts';
 import { AuditLogRepository } from '../repositories/auditlogRepository.ts';
-import { MediaRepository } from '../repositories/mediaRepository.ts';
 import {
   PaymentNotFoundError,
   PaymentOrderStateConflictError,
@@ -24,7 +23,6 @@ export class PaymentService {
     private readonly paymentRepository: PaymentRepository = new PaymentRepository(),
     private readonly storageService: StorageService = new StorageService(),
     private readonly auditLogRepository: AuditLogRepository = new AuditLogRepository(),
-    private readonly mediaRepository: MediaRepository = new MediaRepository(),
   ) {}
 
   async upload(
@@ -53,6 +51,11 @@ export class PaymentService {
           user.id,
           input.metode,
           key,
+          {
+            originalName: image.originalName,
+            contentType: image.contentType,
+            size: image.size,
+          },
         ));
       } catch (error) {
         try {
@@ -63,14 +66,6 @@ export class PaymentService {
         throw error;
       }
 
-      if (replacedKey && replacedKey !== key) {
-        try {
-          await this.storageService.remove('private', replacedKey);
-        } catch (cleanupError) {
-          console.error(`Gagal menghapus bukti pembayaran lama ${replacedKey}:`, cleanupError);
-        }
-      }
-
       await this.auditLogRepository.log({
         userId: user.id,
         action: replacedKey ? 'PAYMENT_REUPLOAD' : 'PAYMENT_UPLOAD',
@@ -79,19 +74,16 @@ export class PaymentService {
         metadata: { orderId },
       });
 
-      try {
-        await this.mediaRepository.record({
-          entitas: 'pembayaran',
-          entitasId: payment.id,
-          bucket: 'private',
-          objectKey: key,
-          namaAsli: image.originalName,
-          mimeType: image.contentType,
-          ukuranByte: image.size,
-          utama: true,
-        });
-      } catch (mediaError) {
-        console.error(`Gagal mencatat MEDIA pembayaran ${key}:`, mediaError);
+// Hapus bukti lama hanya setelah transaksi database berhasil.
+      if (replacedKey && replacedKey !== key) {
+        try {
+          await this.storageService.remove('private', replacedKey);
+        } catch (cleanupError) {
+          console.error(
+            `Gagal menghapus bukti pembayaran lama ${replacedKey}:`,
+            cleanupError,
+          );
+        }
       }
 
       return {
