@@ -1,7 +1,8 @@
-import { and, asc, desc, eq, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, isNull, sql } from 'drizzle-orm';
 import { getDb } from '../db/index.ts';
 import {
   auditLogs,
+  media,
   notifications,
   orderStatusLogs,
   orders,
@@ -74,13 +75,20 @@ export class PaymentRepository {
    * menunggu_pembayaran. Jika masih ada pembayaran 'menunggu', bukti lama diganti
    * (UPDATE metode, jumlah, bukti_path); jika tidak, INSERT baris baru.
    */
+
   async createForOrder(
     orderId: number,
     userId: number,
     metode: PaymentMethod,
     buktiPath: string,
+    image: {
+      originalName: string;
+      contentType: 'image/jpeg' | 'image/png';
+      size: number;
+    },
   ) {
     const db = await getDb();
+
     return db.transaction(
       async (tx) => {
         const orderRows = await tx
@@ -94,20 +102,35 @@ export class PaymentRepository {
           .orderBy(asc(orders.id))
           .offset(0)
           .fetch(1);
+
         const order = orderRows[0];
+
         if (!order) throw new PaymentNotFoundError();
+
         if (order.status !== 'menunggu_pembayaran') {
           throw new PaymentOrderStateConflictError();
         }
 
         const pendingRows = await tx
-          .select({ id: payments.id, buktiPath: payments.buktiPath })
+          .select({
+            id: payments.id,
+            buktiPath: payments.buktiPath,
+          })
           .from(payments)
-          .where(and(eq(payments.orderId, orderId), eq(payments.status, 'menunggu')))
+          .where(
+            and(
+              eq(payments.orderId, orderId),
+              eq(payments.status, 'menunggu'),
+            ),
+          )
           .orderBy(asc(payments.id))
           .offset(0)
           .fetch(1);
+
         const pending = pendingRows[0];
+
+        let payment;
+        let replacedKey: string | null = null;
 
         if (pending) {
           const updatedRows = await tx
@@ -119,29 +142,82 @@ export class PaymentRepository {
               createdAt: sql`SYSDATETIME()`,
             })
             .output()
-            .where(and(eq(payments.id, pending.id), eq(payments.status, 'menunggu')));
-          const updated = updatedRows[0];
-          if (!updated) throw new PaymentPendingConflictError();
-          return { payment: updated, replacedKey: pending.buktiPath as string | null };
+            .where(
+              and(
+                eq(payments.id, pending.id),
+                eq(payments.status, 'menunggu'),
+              ),
+            );
+
+          payment = updatedRows[0];
+
+          if (!payment) throw new PaymentPendingConflictError();
+
+          replacedKey = pending.buktiPath;
+        } else {
+          const rows = await tx
+            .insert(payments)
+            .output()
+            .values({
+              orderId,
+              metode,
+              jumlah: order.totalHarga,
+              buktiPath,
+              status: 'menunggu',
+            });
+
+          payment = rows[0];
+
+          if (!payment) {
+            throw new Error('Database tidak mengembalikan pembayaran yang dibuat');
+          }
         }
 
-        const rows = await tx
-          .insert(payments)
+        // Nonaktifkan metadata bukti utama sebelumnya.
+        await tx
+          .update(media)
+          .set({
+            utama: false,
+            deletedAt: sql`SYSDATETIME()`,
+          })
+          .where(
+            and(
+              eq(media.entitas, 'pembayaran'),
+              eq(media.entitasId, payment.id),
+              eq(media.utama, true),
+              isNull(media.deletedAt),
+            ),
+          );
+
+        // Catat bukti baru dalam transaksi yang sama.
+        const mediaRows = await tx
+          .insert(media)
           .output()
           .values({
-            orderId,
-            metode,
-            jumlah: order.totalHarga,
-            buktiPath,
-            status: 'menunggu',
+            entitas: 'pembayaran',
+            entitasId: payment.id,
+            bucket: 'private',
+            objectKey: buktiPath,
+            namaAsli: image.originalName,
+            mimeType: image.contentType,
+            ukuranByte: image.size,
+            urutan: 0,
+            utama: true,
           });
-        const payment = rows[0];
-        if (!payment) throw new Error('Database tidak mengembalikan pembayaran yang dibuat');
-        return { payment, replacedKey: null as string | null };
+
+        if (!mediaRows[0]) {
+          throw new Error('Metadata bukti pembayaran gagal disimpan');
+        }
+
+        return {
+          payment,
+          replacedKey,
+        };
       },
       { isolationLevel: 'serializable' },
     );
   }
+
 
   async findMany(query: PaymentListQuery) {
     const db = await getDb();
