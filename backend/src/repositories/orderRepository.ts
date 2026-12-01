@@ -3,6 +3,7 @@ import { getDb } from '../db/index.ts';
 import {
   auditLogs,
   cartItems,
+  categories,
   orderItems,
   orders,
   orderStatusLogs,
@@ -14,6 +15,7 @@ import {
 import { PrintFileRepository } from './printFileRepository.ts';
 import { NotificationRepository } from './notificationRepository.ts';
 import { createOrderNumber } from '../utils/orderNumber.ts';
+import { printServiceForProduct } from '../utils/printProduct.ts';
 import type { AuditLogTransaction } from './auditlogRepository.ts';
 import type {
   OrderListQuery,
@@ -49,6 +51,14 @@ export class OrderNotPaidError extends Error {
   constructor() {
     super('Pesanan belum lunas.');
     this.name = 'OrderNotPaidError';
+  }
+}
+
+/** Produk cetak belum punya foto, jadi pesanan belum bisa dikerjakan. */
+export class OrderPrintFileMissingError extends Error {
+  constructor(public readonly produk: string[]) {
+    super('Foto cetak belum diunggah');
+    this.name = 'OrderPrintFileMissingError';
   }
 }
 
@@ -318,11 +328,13 @@ export class OrderRepository {
           id: orderItems.id,
           productId: products.id,
           namaProduk: products.nama,
+          namaKategori: categories.nama,
           qty: orderItems.qty,
           hargaSatuan: orderItems.hargaSatuan,
         })
         .from(orderItems)
         .innerJoin(products, eq(orderItems.productId, products.id))
+        .innerJoin(categories, eq(products.categoryId, categories.id))
         .where(eq(orderItems.orderId, orderId))
         .orderBy(asc(orderItems.id)),
       db
@@ -358,8 +370,9 @@ export class OrderRepository {
 
     return {
       ...order,
-      items: items.map((item) => ({
+      items: items.map(({ namaKategori, ...item }) => ({
         ...item,
+        butuhFile: printServiceForProduct(item.namaProduk, namaKategori) !== null,
         files: (filesByItem.get(item.id) ?? []).map(
           ({ orderItemId: _orderItemId, ...file }) => file,
         ),
@@ -457,6 +470,23 @@ export class OrderRepository {
           .offset(0)
           .fetch(1);
         if (paidRows.length === 0) throw new OrderNotPaidError();
+      }
+
+      if (input.status === 'dikemas') {
+        const itemRows = await tx
+          .select({
+            namaProduk: products.nama,
+            namaKategori: categories.nama,
+            jumlahFile: sql<number>`(SELECT COUNT(*) FROM dbo.PRINT_FILES f WHERE f.order_item_id = [ORDER_ITEMS].[id])`,
+          })
+          .from(orderItems)
+          .innerJoin(products, eq(orderItems.productId, products.id))
+          .innerJoin(categories, eq(products.categoryId, categories.id))
+          .where(eq(orderItems.orderId, orderId));
+        const tanpaFoto = itemRows
+          .filter((item) => Number(item.jumlahFile) === 0 && printServiceForProduct(item.namaProduk, item.namaKategori) !== null)
+          .map((item) => item.namaProduk);
+        if (tanpaFoto.length > 0) throw new OrderPrintFileMissingError(tanpaFoto);
       }
 
       const updatedRows = await tx

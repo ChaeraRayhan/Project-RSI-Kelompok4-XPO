@@ -32,6 +32,8 @@ export interface OrderItem {
   qty: number
   hargaSatuan: number
   subtotal: number
+  /** Produk cetak: wajib punya foto sebelum pesanan bisa dikemas. */
+  butuhFile?: boolean
   files: OrderFile[]
 }
 

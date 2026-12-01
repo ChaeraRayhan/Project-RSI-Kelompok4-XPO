@@ -95,6 +95,34 @@ export interface PrintSpec {
   jenisKertas: string
 }
 
+/** Kode ukuran di dalam teks: "Cetak Foto 4R" → "4r", "Pas Foto 3x4" → "3x4". Samakan dengan backend/src/utils/printProduct.ts. */
+export function sizeTokenOf(text: string): string | null {
+  const value = text.toLowerCase().replaceAll(',', '.')
+  const r = /\b(\d{1,2})\s*r\b/.exec(value)
+  if (r) return `${r[1]}r`
+  const a = /\b(a[0-6]\+?)(?![a-z0-9])/.exec(value)
+  if (a) return a[1]
+  const dimension = /(\d+(?:\.\d+)?)\s*[x×]\s*(\d+(?:\.\d+)?)/.exec(value)
+  return dimension ? `${dimension[1]}x${dimension[2]}` : null
+}
+
+/**
+ * Ukuran yang boleh dipilih untuk sebuah produk. Harga melekat pada produk, jadi produk "Cetak Foto 4R"
+ * hanya bisa dicetak 4R; ukuran lain = pilih produk lain.
+ */
+export function sizesForProduct(jenisLayanan: PrintService, productName: string): string[] {
+  const token = sizeTokenOf(productName)
+  if (!token) return ['Sesuai produk']
+  const match = printServiceOf(jenisLayanan).sizes.find((size) => sizeTokenOf(size) === token)
+  return [match ?? token.toUpperCase().replace('X', ' × ')]
+}
+
+/** Spesifikasi dengan ukuran yang sah untuk produk (mis. data lama di perangkat yang ukurannya bebas). */
+export function specForProduct(spec: PrintSpec, productName: string): PrintSpec {
+  const sizes = sizesForProduct(spec.jenisLayanan, productName)
+  return sizes.includes(spec.ukuranCetak) ? spec : { ...spec, ukuranCetak: sizes[0] }
+}
+
 export function defaultPrintSpec(jenisLayanan: PrintService): PrintSpec {
   const service = printServiceOf(jenisLayanan)
   return { jenisLayanan, ukuranCetak: service.sizes[0], jenisKertas: service.papers[0] }

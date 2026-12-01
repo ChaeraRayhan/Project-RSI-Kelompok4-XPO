@@ -24,6 +24,8 @@ export interface ProductPayload {
   categoryId: number
   harga: number
   stok: number
+  /** Hanya saat mengubah: stok ketika form dibuka, supaya penjualan sementara itu tidak tertimpa. */
+  stokAwal?: number
   deskripsi: string | null
   spesifikasi: string | null
 }

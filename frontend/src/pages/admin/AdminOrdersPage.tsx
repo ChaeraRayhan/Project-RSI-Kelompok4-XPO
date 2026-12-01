@@ -445,7 +445,7 @@ function OrderManager({ order, riwayat, onChanged }: OrderManagerProps) {
     } catch (caught) {
       const apiError = toApiError(caught)
       setStatusError(apiError.message)
-      if (apiError.code === 'ERR-STS-01' || apiError.code === 'ERR-STS-03') onChanged()
+      if (['ERR-STS-01', 'ERR-STS-03', 'ERR-STS-04'].includes(apiError.code)) onChanged()
     } finally {
       setIsStatusBusy(false)
     }
@@ -723,6 +723,12 @@ function OrderManager({ order, riwayat, onChanged }: OrderManagerProps) {
                   </div>
                   <span className="text-label-lg text-on-surface">{formatRupiah(item.subtotal)}</span>
                 </div>
+                {item.butuhFile && item.files.length === 0 && (
+                  <p className="flex items-center gap-2 rounded-lg bg-error-container/30 px-3 py-2 text-body-sm text-error">
+                    <Icon name="image_not_supported" className="text-[18px]" />
+                    Foto belum diunggah pelanggan, pesanan belum bisa dikemas.
+                  </p>
+                )}
                 {item.files.length > 0 && (
                   <ul className="flex flex-col gap-1.5">
                     {item.files.map((file) => (

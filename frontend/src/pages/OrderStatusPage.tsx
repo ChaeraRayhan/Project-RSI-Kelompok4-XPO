@@ -332,6 +332,17 @@ export function OrderStatusPage() {
                     </>
                   )}
 
+                  {UPLOADABLE_ORDER_STATUSES.includes(order.status) && order.items.some((item) => item.butuhFile && item.files.length === 0) && (
+                    <div role="status" className="mt-5 flex items-start gap-3 rounded-xl bg-error-container/30 p-4 text-body-sm">
+                      <Icon name="add_photo_alternate" className="shrink-0 text-[22px] text-error" />
+                      <p className="text-on-surface">
+                        Foto belum diunggah untuk{' '}
+                        <strong>{order.items.filter((item) => item.butuhFile && item.files.length === 0).map((item) => item.namaProduk).join(', ')}</strong>. Pesanan
+                        belum bisa dikerjakan sebelum fotonya diunggah.
+                      </p>
+                    </div>
+                  )}
+
                   <div className="mt-5 flex flex-wrap gap-2">
                     {order.status === 'menunggu_pembayaran' && (
                       <Link
@@ -342,7 +353,7 @@ export function OrderStatusPage() {
                         {order.pembayaran?.status === 'menunggu' ? 'Lihat Pembayaran' : 'Bayar Sekarang'}
                       </Link>
                     )}
-                    {UPLOADABLE_ORDER_STATUSES.includes(order.status) && (order.items.some((item) => item.files.length > 0) || failed.items.length > 0) && (
+                    {UPLOADABLE_ORDER_STATUSES.includes(order.status) && (order.items.some((item) => item.butuhFile || item.files.length > 0) || failed.items.length > 0) && (
                       <Link
                         to={`${ROUTES.orderFiles}?order=${order.id}`}
                         className="inline-flex h-11 items-center gap-2 rounded-xl border border-primary-container/40 px-5 text-label-lg text-primary hover:bg-primary-fixed/30"

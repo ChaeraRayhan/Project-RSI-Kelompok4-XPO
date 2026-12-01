@@ -26,6 +26,7 @@ import type { SortOption, StockFilter } from '../lib/catalog'
 import { formatRupiah } from '../lib/format'
 import { EASE_OUT, SPRING_SOFT } from '../lib/motion'
 import { ROUTES, SHOPPER_ROLES } from '../lib/navigation'
+import { printServiceForProduct } from '../lib/printing'
 import { scrollToElement, scrollToTop } from '../lib/smoothScroll'
 import { SITE } from '../lib/site'
 import { useAuth } from '../context/AuthContext'
@@ -167,6 +168,11 @@ export function CatalogPage() {
     // Admin tidak punya keranjang (backend 403).
     if (!canShop) {
       requireLogin({ reason: 'forbidden' })
+      return false
+    }
+    // Produk cetak butuh foto → lanjut di Percetakan dengan produk ini sudah terpilih.
+    if (printServiceForProduct(product.nama, categoryNames.get(product.categoryId))) {
+      navigate(`${ROUTES.printing}?produk=${product.id}`)
       return false
     }
     // Stok sudah habis / sudah penuh di keranjang → beri tahu tanpa memanggil backend.
@@ -474,7 +480,7 @@ export function CatalogPage() {
                 className="flex items-center gap-2 rounded-xl bg-primary-container px-6 py-2.5 text-label-md font-semibold text-on-primary shadow-[0_4px_12px_-2px_rgba(163,59,43,0.3)] transition-all hover:bg-primary disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Icon name="shopping_cart" className="text-[18px]" />
-                Pesan Produk Ini
+                {printServiceForProduct(selected.nama, categoryNames.get(selected.categoryId)) ? 'Unggah Foto untuk Dicetak' : 'Pesan Produk Ini'}
               </button>
             </>
           )
