@@ -89,6 +89,7 @@ interface LogActionInfo {
 export const LOG_ACTIONS: Record<string, LogActionInfo> = {
   LOGIN_SUCCESS: { label: 'Masuk', icon: 'login', tone: 'success' },
   LOGIN_FAILED: { label: 'Gagal masuk', icon: 'gpp_maybe', tone: 'danger' },
+  LOGIN_LOCKED: { label: 'Akun dibekukan', icon: 'lock_clock', tone: 'danger' },
   LOGOUT: { label: 'Keluar', icon: 'logout', tone: 'neutral' },
   RATE_LIMITED: { label: 'Terlalu banyak percobaan', icon: 'speed', tone: 'danger' },
   AKSES_DITOLAK: { label: 'Akses ditolak', icon: 'block', tone: 'danger' },
@@ -127,7 +128,7 @@ export const LOG_ACTIONS: Record<string, LogActionInfo> = {
 export const LOG_ACTION_GROUPS: { label: string; actions: string[] }[] = [
   {
     label: 'Keamanan & akun',
-    actions: ['LOGIN_SUCCESS', 'LOGIN_FAILED', 'LOGOUT', 'RATE_LIMITED', 'AKSES_DITOLAK', 'FORGOT_PASSWORD_REQUEST', 'RESET_PASSWORD', 'PASSWORD_CHANGE', 'PROFILE_UPDATE'],
+    actions: ['LOGIN_SUCCESS', 'LOGIN_FAILED', 'LOGIN_LOCKED', 'LOGOUT', 'RATE_LIMITED', 'AKSES_DITOLAK', 'FORGOT_PASSWORD_REQUEST', 'RESET_PASSWORD', 'PASSWORD_CHANGE', 'PROFILE_UPDATE'],
   },
   { label: 'Kelola akun (super admin)', actions: ['USER_CREATED', 'USER_UPDATED', 'ROLE_CHANGED', 'USER_STATUS_CHANGED', 'USER_DELETED', 'ADMIN_PANEL_ACCESS'] },
   {
