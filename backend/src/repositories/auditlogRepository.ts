@@ -46,43 +46,6 @@ export class AuditLogRepository {
     }
   }
 
-  /**
-   * Status pembekuan login satu akun, dihitung dari AUDIT_LOGS (tanpa kolom baru).
-   * - sisaDetik     : detik tersisa sejak LOGIN_LOCKED terakhir (0 = tidak dibekukan)
-   * - gagalBeruntun : jumlah sandi salah sejak LOGIN_SUCCESS / LOGIN_LOCKED / RESET_PASSWORD terakhir
-   * Waktu dihitung di SQL Server (SYSDATETIME) supaya tidak terpengaruh zona waktu Node.
-   */
-  async getLoginLock(userId: number, lockMinutes: number) {
-    const db = await getDb();
-    const minutes = sql.raw(String(Math.trunc(lockMinutes)));
-
-    const [lock] = await db
-      .select({
-        sisaDetik: sql<number | null>`DATEDIFF(SECOND, SYSDATETIME(), DATEADD(MINUTE, ${minutes}, MAX(${auditLogs.createdAt})))`,
-      })
-      .from(auditLogs)
-      .where(and(eq(auditLogs.userId, userId), eq(auditLogs.action, 'LOGIN_LOCKED')));
-
-    const [failed] = await db
-      .select({ jumlah: sql<number>`COUNT(*)` })
-      .from(auditLogs)
-      .where(
-        and(
-          eq(auditLogs.userId, userId),
-          eq(auditLogs.action, 'LOGIN_FAILED'),
-          sql`${auditLogs.metadata} LIKE '%"alasan":"password_salah"%'`,
-          sql`${auditLogs.createdAt} > COALESCE((SELECT MAX(r.created_at) FROM dbo.AUDIT_LOGS r
-                WHERE r.user_id = ${userId}
-                  AND r.action IN ('LOGIN_SUCCESS', 'LOGIN_LOCKED', 'RESET_PASSWORD')), '19000101')`,
-        ),
-      );
-
-    return {
-      sisaDetik: Math.max(0, Number(lock?.sisaDetik ?? 0)),
-      gagalBeruntun: Number(failed?.jumlah ?? 0),
-    };
-  }
-
   async findAdminLogs(query: AdminLogsQuery) {
     const db = await getDb();
     const conditions = [];
