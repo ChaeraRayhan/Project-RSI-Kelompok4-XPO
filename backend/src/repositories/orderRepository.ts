@@ -1,8 +1,9 @@
-import { and, asc, desc, eq, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, getColumns, sql } from 'drizzle-orm';
 import { getDb } from '../db/index.ts';
 import {
   auditLogs,
   cartItems,
+  categories,
   orderItems,
   orders,
   orderStatusLogs,
@@ -14,6 +15,7 @@ import {
 import { PrintFileRepository } from './printFileRepository.ts';
 import { NotificationRepository } from './notificationRepository.ts';
 import { createOrderNumber } from '../utils/orderNumber.ts';
+import { printServiceForProduct } from '../utils/printProduct.ts';
 import type { AuditLogTransaction } from './auditlogRepository.ts';
 import type {
   OrderListQuery,
@@ -21,7 +23,7 @@ import type {
   UpdateOrderStatusInput,
 } from '../validators/orderValidator.ts';
 import type { DeliveryMethod, OrderStatusValue } from '../services/orderStatusRules.ts';
-import { personNamaOrNull } from './personProfile.ts';
+import { personFields, personNama, personNamaOrNull } from './personProfile.ts';
 
 export class CartEmptyError extends Error {
   constructor() {
@@ -49,6 +51,14 @@ export class OrderNotPaidError extends Error {
   constructor() {
     super('Pesanan belum lunas.');
     this.name = 'OrderNotPaidError';
+  }
+}
+
+/** Produk cetak belum punya foto, jadi pesanan belum bisa dikerjakan. */
+export class OrderPrintFileMissingError extends Error {
+  constructor(public readonly produk: string[]) {
+    super('Foto cetak belum diunggah');
+    this.name = 'OrderPrintFileMissingError';
   }
 }
 
@@ -274,8 +284,9 @@ export class OrderRepository {
 
     const [rows, countRows] = await Promise.all([
       db
-        .select()
+        .select({ ...getColumns(orders), namaCustomer: personNama() })
         .from(orders)
+        .innerJoin(users, eq(orders.userId, users.id))
         .where(where)
         .orderBy(desc(orders.createdAt), desc(orders.id))
         .offset(offset)
@@ -302,17 +313,28 @@ export class OrderRepository {
     const order = rows[0];
     if (!order) return undefined;
 
-    const [items, statusHistory, paymentRows] = await Promise.all([
+    // Kontak pemesan hanya untuk staf (userId tidak dibatasi); customer melihat pesanannya sendiri.
+    const customerQuery =
+      userId === undefined
+        ? db
+            .select({ ...personFields(), email: users.email })
+            .from(users)
+            .where(eq(users.id, order.userId))
+        : Promise.resolve([]);
+
+    const [items, statusHistory, paymentRows, customerRows] = await Promise.all([
       db
         .select({
           id: orderItems.id,
           productId: products.id,
           namaProduk: products.nama,
+          namaKategori: categories.nama,
           qty: orderItems.qty,
           hargaSatuan: orderItems.hargaSatuan,
         })
         .from(orderItems)
         .innerJoin(products, eq(orderItems.productId, products.id))
+        .innerJoin(categories, eq(products.categoryId, categories.id))
         .where(eq(orderItems.orderId, orderId))
         .orderBy(asc(orderItems.id)),
       db
@@ -333,6 +355,7 @@ export class OrderRepository {
         .orderBy(desc(payments.createdAt), desc(payments.id))
         .offset(0)
         .fetch(1),
+      customerQuery,
     ]);
 
     const printFilesForItems = await new PrintFileRepository().listForOrderItems(
@@ -347,18 +370,15 @@ export class OrderRepository {
 
     return {
       ...order,
-      items: items.map((item) => ({
+      items: items.map(({ namaKategori, ...item }) => ({
         ...item,
+        butuhFile: printServiceForProduct(item.namaProduk, namaKategori) !== null,
         files: (filesByItem.get(item.id) ?? []).map(
-          ({ id, jenisLayanan, namaAsli, ukuranByte }) => ({
-            id,
-            jenisLayanan,
-            namaAsli,
-            ukuranByte,
-          }),
+          ({ orderItemId: _orderItemId, ...file }) => file,
         ),
       })),
       pembayaran: paymentRows[0] ?? null,
+      ...(userId === undefined ? { pelanggan: customerRows[0] ?? null } : {}),
       statusHistory,
     };
   }
@@ -450,6 +470,23 @@ export class OrderRepository {
           .offset(0)
           .fetch(1);
         if (paidRows.length === 0) throw new OrderNotPaidError();
+      }
+
+      if (input.status === 'dikemas') {
+        const itemRows = await tx
+          .select({
+            namaProduk: products.nama,
+            namaKategori: categories.nama,
+            jumlahFile: sql<number>`(SELECT COUNT(*) FROM dbo.PRINT_FILES f WHERE f.order_item_id = [ORDER_ITEMS].[id])`,
+          })
+          .from(orderItems)
+          .innerJoin(products, eq(orderItems.productId, products.id))
+          .innerJoin(categories, eq(products.categoryId, categories.id))
+          .where(eq(orderItems.orderId, orderId));
+        const tanpaFoto = itemRows
+          .filter((item) => Number(item.jumlahFile) === 0 && printServiceForProduct(item.namaProduk, item.namaKategori) !== null)
+          .map((item) => item.namaProduk);
+        if (tanpaFoto.length > 0) throw new OrderPrintFileMissingError(tanpaFoto);
       }
 
       const updatedRows = await tx

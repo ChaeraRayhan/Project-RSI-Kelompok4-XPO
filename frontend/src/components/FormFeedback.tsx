@@ -4,7 +4,7 @@ import { Icon } from './Icon'
 export function FormFeedback({ success, error }: { success?: string | null; error?: string | null }) {
   if (error) {
     return (
-      <p role="alert" className="flex items-start gap-2 rounded-xl bg-error-container/40 p-3 text-body-sm text-error">
+      <p role="alert" className="alert-in flex items-start gap-2 rounded-xl bg-error-container/40 p-3 text-body-sm text-error">
         <Icon name="error" className="mt-0.5 shrink-0 text-[18px]" />
         {error}
       </p>

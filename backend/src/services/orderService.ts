@@ -5,6 +5,7 @@ import {
   CartEmptyError,
   OrderNotFoundError,
   OrderNotPaidError,
+  OrderPrintFileMissingError,
   OrderProductUnavailableError,
   OrderRepository,
   OrderStatusConflictError,
@@ -114,8 +115,13 @@ export class OrderService {
   async list(user: AuthUser, query: OrderListQuery) {
     const userId = this.canViewAllOrders(user) ? undefined : user.id;
     const result = await this.orderRepository.findMany(userId, query);
+    // Nama pemesan hanya untuk staf.
+    const isStaff = this.canViewAllOrders(user);
     return {
-      data: result.rows.map((order) => this.toOrderDto(order)),
+      data: result.rows.map(({ namaCustomer, ...order }) => ({
+        ...this.toOrderDto(order),
+        ...(isStaff ? { namaCustomer } : {}),
+      })),
       meta: buildMeta(query.page, query.limit, Number(result.total)),
     };
   }
@@ -155,6 +161,14 @@ export class OrderService {
     } catch (error) {
       if (error instanceof OrderNotFoundError) {
         throw new NotFoundError('Pesanan tidak ditemukan', 'ERR-NTF-01');
+      }
+      if (error instanceof OrderPrintFileMissingError) {
+        throw new AppError(
+          409,
+          `Foto cetak belum diunggah pelanggan untuk: ${error.produk.join(', ')}.`,
+          null,
+          'ERR-STS-04',
+        );
       }
       if (error instanceof OrderNotPaidError) {
         throw new AppError(409, 'Pesanan belum lunas.', null, 'ERR-STS-03');

@@ -2,10 +2,12 @@ import { AppError } from '../errors/AppError.ts';
 import { NotFoundError } from '../errors/NotFoundError.ts';
 import { AuditLogRepository } from '../repositories/auditlogRepository.ts';
 import {
+  PrintFileCopiesConflictError,
   PrintFileLimitConflictError,
   PrintFileNotFoundError,
   PrintFileOrderStateConflictError,
   PrintFileRepository,
+  PrintFileSizeConflictError,
 } from '../repositories/printFileRepository.ts';
 import type { UploadedImage } from '../middlewares/upload.ts';
 import type { AuthUser } from '../utils/jwt.ts';
@@ -38,6 +40,7 @@ export class PrintFileService {
         orderId,
         orderItemId,
         user.id,
+        input,
       );
       const key = this.storageService.printKey(nomorPesanan, orderItemId, image.ext);
       const namaAsli =
@@ -115,6 +118,19 @@ export class PrintFileService {
       }
       if (error instanceof PrintFileOrderStateConflictError) {
         throw new AppError(409, 'Pesanan tidak bisa menerima file lagi');
+      }
+      if (error instanceof PrintFileSizeConflictError) {
+        throw new AppError(422, `Ukuran cetak tidak sesuai produk ${error.namaProduk}.`, null, 'ERR-UFT-03');
+      }
+      if (error instanceof PrintFileCopiesConflictError) {
+        throw new AppError(
+          409,
+          error.sisa > 0
+            ? `Jumlah cetak melebihi pesanan. Sisa yang bisa dicetak ${error.sisa} dari ${error.qty} lembar.`
+            : `Semua ${error.qty} lembar yang dipesan sudah memiliki berkas.`,
+          null,
+          'ERR-UFT-05',
+        );
       }
       if (error instanceof PrintFileLimitConflictError) {
         throw new AppError(409, 'Maksimal 20 file per item pesanan');

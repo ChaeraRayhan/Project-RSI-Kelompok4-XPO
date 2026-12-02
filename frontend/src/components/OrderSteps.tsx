@@ -1,4 +1,6 @@
+import { motion } from 'motion/react'
 import { Icon } from './Icon'
+import { EASE_OUT, SPRING_SOFT } from '../lib/motion'
 
 /**
  * Langkah pemesanan (permintaan Naila 26 Nov 2026). Dua pintu masuk, satu akhir yang sama:
@@ -43,7 +45,10 @@ export function OrderSteps({ current, entry = 'semua', sub }: OrderStepsProps) {
               aria-current={isCurrent ? 'step' : undefined}
               className={`flex min-w-0 items-center gap-2 ${index < steps.length - 1 ? 'sm:flex-1' : 'sm:flex-none'}`}
             >
-              <span
+              <motion.span
+                initial={isCurrent ? { scale: 0.6 } : false}
+                animate={{ scale: 1 }}
+                transition={{ ...SPRING_SOFT, delay: 0.15 + index * 0.25 }}
                 className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-label-md font-bold ${
                   isDone
                     ? 'bg-primary text-on-primary'
@@ -53,7 +58,7 @@ export function OrderSteps({ current, entry = 'semua', sub }: OrderStepsProps) {
                 }`}
               >
                 {isDone ? <Icon name="check" className="text-[18px]" /> : index + 1}
-              </span>
+              </motion.span>
               <span className="flex min-w-0 flex-col">
                 <span
                   className={`text-label-md leading-tight ${
@@ -74,8 +79,17 @@ export function OrderSteps({ current, entry = 'semua', sub }: OrderStepsProps) {
               {index < steps.length - 1 && (
                 <span
                   aria-hidden="true"
-                  className={`hidden h-0.5 min-w-6 flex-1 rounded-full sm:block ${isDone ? 'bg-primary/60' : 'bg-surface-container-high'}`}
-                />
+                  className="hidden h-0.5 min-w-6 flex-1 overflow-hidden rounded-full bg-surface-container-high sm:block"
+                >
+                  {isDone && (
+                    <motion.span
+                      className="block h-full origin-left bg-primary/60"
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ duration: 0.5, ease: EASE_OUT, delay: 0.15 + index * 0.25 }}
+                    />
+                  )}
+                </span>
               )}
             </li>
           )

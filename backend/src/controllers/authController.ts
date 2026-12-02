@@ -7,6 +7,7 @@ import { sendSuccess } from '../utils/response.ts';
 import { clearAuthCookie, setAuthCookie } from '../utils/cookie.ts';
 import type { LoginInput, RegisterInput } from '../validators/authValidator.ts';
 import type { ForgotPasswordInput, ResetPasswordInput } from '../validators/passwordResetValidator.ts';
+import { UnauthorizedError } from '../errors/UnauthorizedError.ts';
 
 // Tanpa try/catch: Express 5 meneruskan error handler async ke errorHandler.
 export class AuthController {
@@ -48,11 +49,19 @@ export class AuthController {
    * TSD #4 Logout. Dicatat ke audit log bila sesi masih valid; cookie selalu dihapus
    * (frontend tidak bisa menghapus cookie HttpOnly sendiri).
    */
+
   logout = async (req: Request, res: Response): Promise<void> => {
-    if (req.user) await this.authService.logout(req.user.id);
+    if (!req.user) {
+      clearAuthCookie(res);
+      throw new UnauthorizedError();
+    }
+
+    await this.authService.logout(req.user.id);
+
     clearAuthCookie(res);
     sendSuccess(res, 200, null, 'Logout berhasil');
   };
+
 
   /** TSD #6 Minta tautan reset. Balasan selalu sama, email terdaftar atau tidak. */
   forgotPassword = async (_req: Request, res: Response): Promise<void> => {

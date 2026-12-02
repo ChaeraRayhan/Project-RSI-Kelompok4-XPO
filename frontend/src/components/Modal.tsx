@@ -1,6 +1,8 @@
-import { useEffect, useId, useRef } from 'react'
+import { useId } from 'react'
 import type { ReactNode } from 'react'
+import { AnimatePresence } from 'motion/react'
 import { Icon } from './Icon'
+import { DialogFrame } from './motion/DialogFrame'
 
 interface ModalProps {
   open: boolean
@@ -15,44 +17,17 @@ interface ModalProps {
 /** Dialog umum: tutup dengan Escape, klik latar, atau tombol X. */
 export function Modal({ open, onClose, eyebrow, title, children, footer }: ModalProps) {
   const titleId = useId()
-  const panelRef = useRef<HTMLDivElement>(null)
-  // Simpan onClose terbaru di ref supaya efek di bawah tidak berjalan ulang setiap render.
-  const onCloseRef = useRef(onClose)
-  useEffect(() => {
-    onCloseRef.current = onClose
-  }, [onClose])
-
-  useEffect(() => {
-    if (!open) return
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onCloseRef.current()
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    panelRef.current?.focus()
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown)
-      document.body.style.overflow = previousOverflow
-    }
-  }, [open])
-
-  if (!open) return null
 
   return (
-    <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-inverse-surface/60 p-4 backdrop-blur-sm"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose()
-      }}
-    >
-      <div
-        ref={panelRef}
+    <AnimatePresence>
+      {open && (
+      <DialogFrame
+        key="modal"
+        onClose={onClose}
         role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        tabIndex={-1}
-        className="flex max-h-[90vh] w-full max-w-lg flex-col gap-4 overflow-y-auto rounded-2xl bg-surface-container-lowest p-6 shadow-2xl outline-none"
+        labelledBy={titleId}
+        backdropClassName="fixed inset-0 z-[60] flex items-center justify-center bg-inverse-surface/60 p-4 backdrop-blur-sm"
+        panelClassName="flex max-h-[90vh] w-full max-w-lg flex-col gap-4 overflow-y-auto rounded-2xl bg-surface-container-lowest p-6 shadow-2xl outline-none"
       >
         <div className="flex items-center justify-between gap-4">
           {eyebrow ? (
@@ -74,7 +49,8 @@ export function Modal({ open, onClose, eyebrow, title, children, footer }: Modal
         </h3>
         {children}
         {footer && <div className="flex items-center justify-end gap-3 pt-2">{footer}</div>}
-      </div>
-    </div>
+      </DialogFrame>
+      )}
+    </AnimatePresence>
   )
 }
