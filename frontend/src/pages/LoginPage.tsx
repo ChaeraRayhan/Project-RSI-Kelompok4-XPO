@@ -54,10 +54,17 @@ export function LoginPage() {
   const [lockSeconds, setLockSeconds] = useState(0)
 
   useEffect(() => {
-    if (lockSeconds <= 0) return
+    if (lockSeconds <= 0) {
+      // Pembekuan selesai: pesan dihapus supaya pengguna bisa langsung mencoba lagi.
+      if (errorCode === 'ERR-LGN-05') {
+        setFormError(null)
+        setErrorCode(null)
+      }
+      return
+    }
     const timer = window.setTimeout(() => setLockSeconds((value) => value - 1), 1000)
     return () => window.clearTimeout(timer)
-  }, [lockSeconds])
+  }, [lockSeconds, errorCode])
 
   // Datang dari halaman yang butuh login, mis. /login?redirect=%2Fpemesanan
   const redirectTo = getSafeRedirect(location.search)
@@ -104,6 +111,11 @@ export function LoginPage() {
         setErrors(fieldErrors)
         const firstField = firstErrorField(LOGIN_FIELD_ORDER, fieldErrors)
         if (firstField) document.getElementById(firstField)?.focus()
+      } else if (apiError.code === 'ERR-LGN-05') {
+        // 3x sandi salah: akun dibekukan; sisa waktu dari backend (detail "sisa_detik").
+        const sisa = Number(apiError.details.find((detail) => detail.field === 'sisa_detik')?.message)
+        setFormError(apiError.message)
+        setLockSeconds(Number.isFinite(sisa) && sisa > 0 ? sisa : 5 * 60)
       } else if (apiError.code === 'ERR-RATE-01') {
         setFormError('Terlalu banyak percobaan masuk. Demi keamanan akun, tunggu sekitar 15 menit lalu coba lagi.')
         setLockSeconds(LOGIN_LOCK_SECONDS)
@@ -206,7 +218,7 @@ export function LoginPage() {
                   <Icon name="error" className="mt-0.5 shrink-0 text-[18px]" />
                   <span>
                     {formError}
-                    {(errorCode === 'ERR-LGN-03' || errorCode === 'ERR-RATE-01') && (
+                    {(errorCode === 'ERR-LGN-03' || errorCode === 'ERR-LGN-05' || errorCode === 'ERR-RATE-01') && (
                       <>
                         {' '}
                         <Link to={ROUTES.forgotPassword} className="font-semibold underline">
@@ -267,7 +279,9 @@ export function LoginPage() {
                   ) : lockSeconds > 0 ? (
                     <>
                       <Icon name="timer" className="text-[18px]" />
-                      <span>Coba Lagi dalam {lockSeconds} Detik</span>
+                      <span>
+                        Coba Lagi dalam {Math.floor(lockSeconds / 60)}:{String(lockSeconds % 60).padStart(2, '0')}
+                      </span>
                     </>
                   ) : (
                     <>
