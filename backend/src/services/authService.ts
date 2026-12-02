@@ -8,6 +8,7 @@ import { NotFoundError } from '../errors/NotFoundError.ts';
 import { UnauthorizedError } from '../errors/UnauthorizedError.ts';
 import { ForbiddenError } from '../errors/ForbiddenError.ts';
 import type { LoginInput, RegisterInput } from '../validators/authValidator.ts';
+import { loginLockSeconds, recordLoginFailure } from '../utils/loginThrottle.ts';
 import type { AuthUserDto, LoginResponseDto } from '../dtos/authDto.ts';
 
 type UserRow = NonNullable<Awaited<ReturnType<UserRepository['findByEmail']>>>;
@@ -19,17 +20,14 @@ const DUMMY_PASSWORD_HASH = '$2b$12$BlPT1wWIRVzTm0aOUmcEZeSQ3cnE.MmD3S.9LGbc6kKk
 
 const LOGIN_FAILED_MESSAGE = 'Login gagal. Periksa kembali data Anda atau hubungi admin';
 
-/** Pembekuan login: 3 kali sandi salah berturut-turut -> akun dibekukan 5 menit (ERR-LGN-05). */
-const MAX_GAGAL_LOGIN = 3;
-const MENIT_BEKU = 5;
-
-function loginLockedError(sisaDetik: number) {
+/** 429 ERR-RATE-01: IP ini sudah 3 kali gagal login (akun mana pun); sisa waktu dikirim di detail "sisa_detik". */
+function tooManyAttemptsError(sisaDetik: number) {
   const menit = Math.max(1, Math.ceil(sisaDetik / 60));
   return new AppError(
     429,
-    `${LOGIN_FAILED_MESSAGE}. Akun Anda dibekukan sementara. Silakan coba lagi setelah ${menit} menit.`,
+    `Terlalu banyak percobaan masuk. Demi keamanan akun, tunggu sekitar ${menit} menit lalu coba lagi.`,
     [{ field: 'sisa_detik', message: String(sisaDetik) }],
-    'ERR-LGN-05',
+    'ERR-RATE-01',
   );
 }
 
@@ -93,6 +91,17 @@ export class AuthService {
   }
 
   async login(input: LoginInput, ip: string): Promise<LoginResponseDto> {
+    // IP sedang ditahan (sudah 3x gagal): tolak sebelum memeriksa email dan sandi.
+    const sisaDetik = loginLockSeconds(ip);
+    if (sisaDetik > 0) {
+      await this.auditLogRepository.log({
+        action: 'RATE_LIMITED',
+        targetTable: 'USERS',
+        metadata: { path: '/api/v1/auth/login', ip, email: input.email, sisaDetik },
+      });
+      throw tooManyAttemptsError(sisaDetik);
+    }
+
     const row = await this.userRepository.findByEmail(input.email);
 
     // Pesan sama untuk "email tidak ada", "password salah", dan "akun diblokir",
@@ -104,20 +113,7 @@ export class AuthService {
         targetTable: 'USERS',
         metadata: { email: input.email, ip, alasan: 'email_tidak_terdaftar' },
       });
-      throw new UnauthorizedError(LOGIN_FAILED_MESSAGE, 'ERR-LGN-03');
-    }
-
-    // Akun sedang dibekukan: tolak tanpa memeriksa sandi (sandi benar pun ditolak).
-    const lockState = await this.auditLogRepository.getLoginLock(row.id, MENIT_BEKU);
-    if (lockState.sisaDetik > 0) {
-      await this.auditLogRepository.log({
-        userId: row.id,
-        action: 'LOGIN_FAILED',
-        targetTable: 'USERS',
-        targetId: row.id,
-        metadata: { email: input.email, ip, alasan: 'akun_dibekukan' },
-      });
-      throw loginLockedError(lockState.sisaDetik);
+      throw await this.failLogin(ip, input.email, new UnauthorizedError(LOGIN_FAILED_MESSAGE, 'ERR-LGN-03'));
     }
 
     const passwordValid = await comparePassword(input.password, row.passwordHash);
@@ -129,18 +125,7 @@ export class AuthService {
         targetId: row.id,
         metadata: { email: input.email, ip, alasan: 'password_salah' },
       });
-      const { gagalBeruntun } = await this.auditLogRepository.getLoginLock(row.id, MENIT_BEKU);
-      if (gagalBeruntun >= MAX_GAGAL_LOGIN) {
-        await this.auditLogRepository.log({
-          userId: row.id,
-          action: 'LOGIN_LOCKED',
-          targetTable: 'USERS',
-          targetId: row.id,
-          metadata: { email: input.email, ip, gagal: gagalBeruntun, menit: MENIT_BEKU },
-        });
-        throw loginLockedError(MENIT_BEKU * 60);
-      }
-      throw new UnauthorizedError(LOGIN_FAILED_MESSAGE, 'ERR-LGN-03');
+      throw await this.failLogin(ip, input.email, new UnauthorizedError(LOGIN_FAILED_MESSAGE, 'ERR-LGN-03'));
     }
 
     // Status dicek setelah password benar; pesannya tetap generik (ERR-LGN-04).
@@ -152,7 +137,7 @@ export class AuthService {
         targetId: row.id,
         metadata: { email: input.email, ip, alasan: 'akun_diblokir' },
       });
-      throw new ForbiddenError(LOGIN_FAILED_MESSAGE, 'ERR-LGN-04');
+      throw await this.failLogin(ip, input.email, new ForbiddenError(LOGIN_FAILED_MESSAGE, 'ERR-LGN-04'));
     }
 
     const user: AuthUserDto = this.toDto(row);
@@ -168,6 +153,21 @@ export class AuthService {
       expires_in: env.jwt.expiresInSeconds,
       user,
     };
+  }
+
+  /**
+   * Catat satu login gagal untuk IP ini. Kegagalan ke-3 dalam 5 menit mengubah jawabannya
+   * menjadi 429 ERR-RATE-01 (IP ditahan 5 menit); sebelum itu error aslinya yang dikembalikan.
+   */
+  private async failLogin(ip: string, email: string, error: Error): Promise<Error> {
+    const lockedFor = recordLoginFailure(ip);
+    if (lockedFor === 0) return error;
+    await this.auditLogRepository.log({
+      action: 'RATE_LIMITED',
+      targetTable: 'USERS',
+      metadata: { path: '/api/v1/auth/login', ip, email, alasan: 'gagal_3x', menit: lockedFor / 60 },
+    });
+    return tooManyAttemptsError(lockedFor);
   }
 
   /** TSD #5 GET /auth/me: data akun dari database; status diperiksa lagi (AC-10). */
