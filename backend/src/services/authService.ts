@@ -19,6 +19,20 @@ const DUMMY_PASSWORD_HASH = '$2b$12$BlPT1wWIRVzTm0aOUmcEZeSQ3cnE.MmD3S.9LGbc6kKk
 
 const LOGIN_FAILED_MESSAGE = 'Login gagal. Periksa kembali data Anda atau hubungi admin';
 
+/** Pembekuan login: 3 kali sandi salah berturut-turut -> akun dibekukan 5 menit (ERR-LGN-05). */
+const MAX_GAGAL_LOGIN = 3;
+const MENIT_BEKU = 5;
+
+function loginLockedError(sisaDetik: number) {
+  const menit = Math.max(1, Math.ceil(sisaDetik / 60));
+  return new AppError(
+    429,
+    `${LOGIN_FAILED_MESSAGE}. Akun Anda dibekukan sementara. Silakan coba lagi setelah ${menit} menit.`,
+    [{ field: 'sisa_detik', message: String(sisaDetik) }],
+    'ERR-LGN-05',
+  );
+}
+
 export class AuthService {
   private userRepository: UserRepository;
   private auditLogRepository: AuditLogRepository;
@@ -93,6 +107,19 @@ export class AuthService {
       throw new UnauthorizedError(LOGIN_FAILED_MESSAGE, 'ERR-LGN-03');
     }
 
+    // Akun sedang dibekukan: tolak tanpa memeriksa sandi (sandi benar pun ditolak).
+    const lockState = await this.auditLogRepository.getLoginLock(row.id, MENIT_BEKU);
+    if (lockState.sisaDetik > 0) {
+      await this.auditLogRepository.log({
+        userId: row.id,
+        action: 'LOGIN_FAILED',
+        targetTable: 'USERS',
+        targetId: row.id,
+        metadata: { email: input.email, ip, alasan: 'akun_dibekukan' },
+      });
+      throw loginLockedError(lockState.sisaDetik);
+    }
+
     const passwordValid = await comparePassword(input.password, row.passwordHash);
     if (!passwordValid) {
       await this.auditLogRepository.log({
@@ -102,6 +129,17 @@ export class AuthService {
         targetId: row.id,
         metadata: { email: input.email, ip, alasan: 'password_salah' },
       });
+      const { gagalBeruntun } = await this.auditLogRepository.getLoginLock(row.id, MENIT_BEKU);
+      if (gagalBeruntun >= MAX_GAGAL_LOGIN) {
+        await this.auditLogRepository.log({
+          userId: row.id,
+          action: 'LOGIN_LOCKED',
+          targetTable: 'USERS',
+          targetId: row.id,
+          metadata: { email: input.email, ip, gagal: gagalBeruntun, menit: MENIT_BEKU },
+        });
+        throw loginLockedError(MENIT_BEKU * 60);
+      }
       throw new UnauthorizedError(LOGIN_FAILED_MESSAGE, 'ERR-LGN-03');
     }
 
