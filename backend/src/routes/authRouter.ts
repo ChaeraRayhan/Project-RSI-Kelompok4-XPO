@@ -45,7 +45,8 @@ authRouter.post(
 );
 authRouter.post(
   '/login',
-  authRateLimit(15 * 60 * 1000, env.rateLimit.loginMax),
+  // Batas percobaan login per IP (3x gagal -> tunggu 5 menit) ada di AuthService.login,
+  // karena hanya login yang GAGAL yang dihitung (utils/loginThrottle.ts).
   validate(loginSchema, 'body', {
     missing: 'ERR-LGN-01',
     invalid: 'ERR-LGN-02',
