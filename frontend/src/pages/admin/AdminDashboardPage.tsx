@@ -45,7 +45,7 @@ import type { AuditLogEntry, SystemDashboard } from '../../types/superAdmin'
  *               ?pengguna=<id> di URL (dari Kelola Admin / Kelola Pelanggan) → log langsung difilter ke akun itu.
  */
 
-const LOG_PER_PAGE = 15
+const LOG_PER_PAGE = 10
 const SELECT_CLASS =
   'h-11 w-full rounded-xl border border-outline-variant bg-surface-container-lowest px-3 text-body-md text-on-surface outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/20'
 
