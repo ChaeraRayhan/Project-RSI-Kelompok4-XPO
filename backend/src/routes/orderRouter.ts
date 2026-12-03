@@ -10,6 +10,7 @@ import {
   PRINT_UPLOAD_CODES,
   validateImageContent,
 } from '../middlewares/upload.ts';
+import { requireOperatingHoursForCustomer } from '../middlewares/operatingHours.ts';
 import { validate } from '../middlewares/validate.ts';
 import {
   cancelOrderSchema,
@@ -30,6 +31,7 @@ orderRouter.use(authenticate);
 orderRouter.post(
   '/',
   authorize('customer', 'super_admin'),
+  requireOperatingHoursForCustomer,
   validate(createOrderSchema, 'body', {
     fields: { metodePengambilan: 'ERR-PSN-04' },
     messages: { 'ERR-PSN-04': 'Pilih metode pengambilan (kirim atau ambil).' },
