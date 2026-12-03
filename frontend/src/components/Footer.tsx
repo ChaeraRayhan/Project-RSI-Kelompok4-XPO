@@ -1,13 +1,14 @@
 import { AuthLink } from './AuthLink'
+import { BrandIcon } from './BrandIcon'
 import { Icon } from './Icon'
 import { Logo } from './Logo'
 import { ROUTES } from '../lib/navigation'
 import { MAP_OPEN_URL, SITE, WHATSAPP_URL } from '../lib/site'
 
 const SOCIAL_LINKS = [
-  { label: 'Instagram', handle: SITE.instagram.handle, href: SITE.instagram.url, icon: 'photo_camera' },
-  { label: 'TikTok', handle: SITE.tiktok.handle, href: SITE.tiktok.url, icon: 'videocam' },
-  { label: 'Facebook', handle: SITE.facebook.handle, href: SITE.facebook.url, icon: 'public' },
+  { label: 'Instagram', handle: SITE.instagram.handle, href: SITE.instagram.url, brand: 'instagram' as const },
+  { label: 'TikTok', handle: SITE.tiktok.handle, href: SITE.tiktok.url, brand: 'tiktok' as const },
+  { label: 'Facebook', handle: SITE.facebook.handle, href: SITE.facebook.url, brand: 'facebook' as const },
 ]
 
 const QUICK_LINKS: { label: string; to: string }[] = [
@@ -50,7 +51,7 @@ export function Footer() {
               rel="noopener noreferrer"
               className="flex items-center gap-space-sm transition-colors hover:text-primary"
             >
-              <Icon name="chat" className="shrink-0 text-[20px] text-whatsapp" />
+              <BrandIcon brand="whatsapp" className="h-5 w-5 shrink-0 text-primary" />
               <span className="text-body-md font-semibold text-primary">
                 {SITE.whatsapp.display} (Telepon &amp; WA)
               </span>
@@ -64,7 +65,7 @@ export function Footer() {
                     rel="noopener noreferrer"
                     className="flex items-center gap-space-sm text-on-surface-variant transition-colors hover:text-primary"
                   >
-                    <Icon name={social.icon} className="shrink-0 text-[20px] text-primary" />
+                    <BrandIcon brand={social.brand} className="h-5 w-5 shrink-0 text-primary" />
                     <span className="text-body-md">
                       <span className="font-semibold text-on-surface">{social.label}</span> {social.handle}
                     </span>
