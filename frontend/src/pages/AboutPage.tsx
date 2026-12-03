@@ -92,7 +92,7 @@ const SOCIALS: SocialItem[] = [
     cta: 'Tonton Video',
     href: SITE.tiktok.url,
     iconClass: 'bg-surface-container text-primary',
-    accentClass: 'text-primary',
+    accentClass: 'text-on-surface',
   },
   {
     name: 'Facebook',
@@ -102,7 +102,7 @@ const SOCIALS: SocialItem[] = [
     cta: 'Kunjungi Laman',
     href: SITE.facebook.url,
     iconClass: 'bg-surface-container text-primary',
-    accentClass: 'text-primary',
+    accentClass: 'text-secondary',
   },
 ]
 
@@ -244,7 +244,7 @@ export function AboutPage() {
                   </dl>
                 </InfoRow>
 
-                <InfoRow icon="call" label="Telepon & WhatsApp">
+                <InfoRow icon="call" label="WhatsApp">
                   <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="mt-0.5 text-body-sm text-on-surface-variant hover:text-primary">
                     {SITE.phone}
                   </a>

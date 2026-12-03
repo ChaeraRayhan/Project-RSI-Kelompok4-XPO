@@ -73,6 +73,9 @@ export const categories = mssqlTable('CATEGORIES', {
 export const products = mssqlTable('PRODUCTS', {
   id: int('id').primaryKey().identity(),
   categoryId: int('category_id').notNull().references(() => categories.id),
+  // Subkategori (mis. "Album Magnetik", "Frame Foto Linen"); null untuk kategori tanpa subkategori.
+  // Kolom tambahan 3 Des 2026 (db/07-subkategori-produk.sql). Daftar pilihan ada di frontend lib/subcategories.ts.
+  subkategori: nvarchar('subkategori', { length: 50 }),
   nama: nvarchar('nama', { length: 100 }).notNull(),
   deskripsi: nvarchar('deskripsi', { length: 500 }),
   spesifikasi: nvarchar('spesifikasi', { length: 1000 }),

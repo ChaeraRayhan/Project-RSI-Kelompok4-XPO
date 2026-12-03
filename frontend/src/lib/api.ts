@@ -136,6 +136,8 @@ export const profileApi = {
 export interface ProductQuery {
   search?: string
   category?: number | null
+  /** Nama subkategori persis, mis. "Album Magnetik". */
+  subkategori?: string | null
   page?: number
   per_page?: number
 }
@@ -147,7 +149,7 @@ export const catalogApi = {
     return response.data.data ?? []
   },
 
-  /** GET /products?search=&category=&page=&per_page= (hanya produk aktif; harga null bila tamu). */
+  /** GET /products?search=&category=&subkategori=&page=&per_page= (hanya produk aktif; harga null bila tamu). */
   async products(query: ProductQuery = {}): Promise<Page<Product>> {
     const response = await http.get<ApiEnvelope<Product[]>>('/products', { params: cleanParams({ ...query }) })
     return unwrapPage(response.data)
