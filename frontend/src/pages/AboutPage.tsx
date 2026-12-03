@@ -41,23 +41,23 @@ interface SocialItem {
 const STRENGTHS: FeatureItem[] = [
   {
     icon: 'photo_camera',
-    title: 'Kualitas Terbaik',
-    description: 'Hasil cetak tajam, warna akurat & anti pudar hingga puluhan tahun.',
+    title: 'Hasil Cetak Rapi',
+    description: 'Foto dicek dulu sebelum dicetak, supaya ukuran dan warnanya sesuai pesanan.',
   },
   {
     icon: 'verified_user',
-    title: 'Pelayanan Profesional',
-    description: 'Kru ramah siap mendampingi kebutuhan framing dan editing visual Anda.',
+    title: 'Dibantu Langsung',
+    description: 'Bingung memilih ukuran, kertas, atau pigura? Tanyakan saja ke kami di toko atau lewat WhatsApp.',
   },
   {
     icon: 'schedule',
-    title: 'Proses Cepat & Tepat',
-    description: 'Cetak pasfoto & foto kilat siap tunggu, pesanan besar selesai tepat janji.',
+    title: 'Bisa Ditunggu',
+    description: 'Pas foto dan cetak foto dalam jumlah sedikit umumnya bisa ditunggu. Pesanan banyak kami beri perkiraan waktunya.',
   },
   {
     icon: 'payments',
-    title: 'Harga Terjangkau',
-    description: 'Standar mutu premium dengan penawaran hemat bersahabat.',
+    title: 'Harga Jelas',
+    description: 'Harga setiap produk tertera di katalog, jadi Anda tahu biayanya sebelum memesan.',
   },
 ]
 
@@ -66,7 +66,7 @@ const SOCIALS: SocialItem[] = [
     name: 'WhatsApp',
     icon: 'chat',
     handle: SITE.whatsapp.display,
-    description: 'Konsultasi kilat, kirim file foto siap cetak & konfirmasi pesanan harian.',
+    description: 'Tanya harga, kirim foto yang ingin dicetak, atau cek pesanan Anda.',
     cta: 'Chat Sekarang',
     href: WHATSAPP_URL,
     iconClass: 'bg-surface-container text-primary',
@@ -76,7 +76,7 @@ const SOCIALS: SocialItem[] = [
     name: 'Instagram',
     icon: 'photo_camera',
     handle: SITE.instagram.handle,
-    description: 'Katalog inspirasi frame, contoh album wisuda & portofolio hasil cetakan premium.',
+    description: 'Contoh hasil cetak, pigura, dan foto wisuda dari pelanggan kami.',
     cta: 'Follow Instagram',
     href: SITE.instagram.url,
     iconClass: 'bg-surface-container text-primary',
@@ -86,7 +86,7 @@ const SOCIALS: SocialItem[] = [
     name: 'TikTok',
     icon: 'videocam',
     handle: SITE.tiktok.handle,
-    description: 'Behind the scenes proses cetak presisi, unboxing frame & tips memilih kertas foto.',
+    description: 'Video singkat proses cetak dan pembuatan pigura di toko.',
     cta: 'Tonton Video',
     href: SITE.tiktok.url,
     iconClass: 'bg-inverse-surface text-inverse-on-surface',
@@ -96,7 +96,7 @@ const SOCIALS: SocialItem[] = [
     name: 'Facebook',
     icon: 'public',
     handle: SITE.facebook.handle,
-    description: 'Informasi promo komunitas, jam operasional hari raya & ulasan pelanggan warga Salatiga.',
+    description: 'Kabar terbaru dari toko, termasuk perubahan jam buka saat hari libur.',
     cta: 'Kunjungi Laman',
     href: SITE.facebook.url,
     iconClass: 'bg-secondary-container text-on-secondary-container',
@@ -107,7 +107,7 @@ const SOCIALS: SocialItem[] = [
 const ABOUT_STATS = [
   { value: 'Salatiga', label: 'Lokasi toko' },
   { value: SITE.hours[0].time.replace(' WIB', '').replace(' - ', '–'), label: `${SITE.hours[0].day} (WIB)` },
-  { value: 'Lab', label: 'Standar cetak laboratorium' },
+  { value: 'Cetak', label: 'Foto, stiker & pigura' },
   { value: 'Ambil/Kirim', label: 'Ambil di toko atau dikirim' },
 ]
 
@@ -121,7 +121,7 @@ export function AboutPage() {
       <PageHero
         crumb="Tentang Kami"
         title={SITE.name}
-        description="Lebih dari sekadar foto, kami hadir dengan dedikasi tinggi untuk mengabadikan momen paling berharga Anda melalui standar cetak laboratorium & sentuhan visual istimewa."
+        description="Toko cetak foto dan pigura di Salatiga. Kami melayani cetak foto, pas foto, stiker, pigura, dan album, langsung di toko atau dipesan lewat website ini."
         stats={ABOUT_STATS}
       />
 
@@ -137,7 +137,7 @@ export function AboutPage() {
                   Studio Salatiga
                 </span>
                 <p className="mt-1.5 text-headline-sm text-surface-bright">
-                  Ruang Display &amp; Konsultasi Nyaman
+                  Ruang Display Toko
                 </p>
                 <p className="mt-0.5 text-body-sm text-primary-fixed">{SITE.addressShort}</p>
               </div>
@@ -147,17 +147,15 @@ export function AboutPage() {
           <div className="flex flex-col gap-6 lg:col-span-7 lg:pl-4">
             <div>
               <span className={EYEBROW}>Tentang Kami</span>
-              <WordReveal className={SECTION_TITLE}>Solusi Cetak &amp; Fotografi Modern Terpercaya di Salatiga</WordReveal>
+              <WordReveal className={SECTION_TITLE}>Tempat Cetak Foto &amp; Pigura di Salatiga</WordReveal>
               <p className="mt-3 text-body-md leading-relaxed text-on-surface-variant">
-                {SITE.name} adalah penyedia layanan fotografi dan percetakan digital profesional yang
-                berkomitmen menghadirkan kualitas terbaik. Kami memahami bahwa setiap foto bukan
-                sekadar lembaran kertas, melainkan cerita hidup, kehangatan keluarga, dan jejak
-                langkah yang patut dijaga utuh sepanjang masa.
+                {SITE.name} adalah toko cetak foto dan pigura di Jl. Imam Bonjol, Salatiga. Kami
+                melayani cetak foto berbagai ukuran, pas foto untuk keperluan dokumen, cetak stiker,
+                pigura, dan album foto.
               </p>
               <p className="mt-2 text-body-md leading-relaxed text-on-surface-variant">
-                Dengan dukungan mesin cetak beresolusi tinggi, kalibrasi warna presisi laboratorium,
-                serta pemilihan bahan pigura kayu pilihan, kami siap melayani cetak kilat, pasfoto
-                resmi ijazah/visa, album kolase eksklusif, hingga restorasi arsip foto lawas.
+                Anda bisa datang langsung ke toko, atau memesan lewat website ini: pilih produk,
+                unggah foto yang ingin dicetak, lalu ambil pesanan di toko atau minta dikirim.
               </p>
             </div>
 
@@ -167,10 +165,10 @@ export function AboutPage() {
               </div>
               <div className="flex flex-col">
                 <span className="text-headline-sm text-on-surface">
-                  Jadikan Setiap Momen Lebih Berarti Bersama Kami
+                  Punya foto yang ingin dicetak?
                 </span>
                 <span className="text-body-sm text-on-surface-variant">
-                  Karena setiap kenangan berharga Anda layak dinikmati dalam kualitas visual sempurna.
+                  Kirim lewat website atau WhatsApp, kami bantu sampai hasilnya siap diambil.
                 </span>
               </div>
             </div>
@@ -203,8 +201,8 @@ export function AboutPage() {
           <span className={EYEBROW}>Lokasi &amp; Studio Fisik</span>
           <WordReveal className={SECTION_TITLE}>Kunjungi Studio Kami di Salatiga</WordReveal>
           <p className="mt-1.5 max-w-2xl text-body-md text-on-surface-variant">
-            Terletak di jantung kota Salatiga dengan akses mudah dijangkau dari berbagai sudut kota,
-            fasilitas parkir luas, dan ruang ber-AC yang nyaman.
+            Toko kami ada di Jl. Imam Bonjol No. 60, Salatiga. Gunakan peta di bawah untuk petunjuk
+            arah, dan cek jam buka sebelum berkunjung.
           </p>
         </div>
 
@@ -294,8 +292,8 @@ export function AboutPage() {
             <span className={EYEBROW}>Terhubung Bersama Kami</span>
             <WordReveal className={SECTION_TITLE}>Saluran Media Sosial &amp; Layanan Pelanggan</WordReveal>
             <p className="mt-2 text-body-md text-on-surface-variant">
-              Ikuti karya terbaru, promo diskon cetak pelajar/mahasiswa, tips fotografi, atau
-              konsultasikan pesanan Anda secara langsung.
+              Lihat contoh hasil cetak terbaru, atau hubungi kami langsung kalau ada pertanyaan
+              tentang pesanan Anda.
             </p>
           </div>
 

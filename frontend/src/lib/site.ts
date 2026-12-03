@@ -5,7 +5,7 @@
  *
  * ASLI (dari Naila, 26 Nov 2026): WhatsApp, Instagram, Facebook, TikTok, alamat toko (sesuai Google Maps).
  * Jam operasional: Senin–Sabtu 09.00–18.00, Minggu tutup (data Google Maps toko; konfirmasi ke Naila).
- * MASIH CONTOH: deskripsi.
+ * Deskripsi & catatan parkir ditulis apa adanya (3 Des 2026); cek ulang ke toko bila ada yang berubah.
  */
 
 export interface OperatingHour {
@@ -17,10 +17,10 @@ export const SITE = {
   name: 'Xpress Photo Salatiga',
   tagline: 'Studio & Lab Cetak Digital',
   description:
-    'Penyedia solusi digital photography, cetak foto berkualitas laboratorium, pigura eksklusif, dan restorasi kenangan terpercaya di Salatiga.',
+    'Toko cetak foto, pas foto, stiker, pigura, dan album di Salatiga. Bisa datang langsung atau pesan lewat website.',
   address: 'Jl. Imam Bonjol No. 60, Sidorejo Lor, Salatiga, Jawa Tengah',
   addressShort: 'Jl. Imam Bonjol No. 60, Salatiga',
-  parkingNote: 'Area parkir mobil & motor luas di depan toko',
+  parkingNote: 'Parkir di depan toko',
   /** Nomor telepon toko = nomor WhatsApp. */
   phone: '0852-2649-2880',
   whatsapp: {
