@@ -166,8 +166,8 @@ export function RegisterPage() {
               Pelanggan Baru
             </WordReveal>
             <p className="max-w-xl text-[15px] leading-relaxed text-on-surface-variant sm:text-body-lg">
-              Nikmati kemudahan pesan cetak foto berkualitas laboratorium, pantau status pesanan
-              langsung dari studio, simpan riwayat pesanan Anda, dan pilih ambil di studio atau kirim
+              Dengan akun, Anda bisa memesan cetak foto lewat website, memantau status pesanan,
+              melihat riwayat pesanan, dan memilih ambil di toko atau kirim
               ke alamat Anda di Salatiga dan sekitarnya.
             </p>
           </div>

@@ -26,53 +26,53 @@ import { SITE } from '../lib/site'
  */
 
 const FEATURE_BADGES = [
-  { icon: 'groups', label: 'Foto Keluarga & Wisuda' },
-  { icon: 'photo_library', label: 'Cetak Foto & Stiker' },
-  { icon: 'crop_original', label: 'Frame & Album Foto' },
-  { icon: 'print', label: 'Print Digital & Merchandise' },
+  { icon: 'groups', label: 'Foto Studio & Wisuda' },
+  { icon: 'photo_library', label: 'Cetak Foto & Pas Foto' },
+  { icon: 'crop_original', label: 'Pigura & Album' },
+  { icon: 'print', label: 'Stiker & Print Digital' },
 ]
 
 const STATS = [
-  { value: '5+', label: 'Tahun Melayani Salatiga', note: 'Sejak era analog hingga digital lab' },
-  { value: '50rb+', label: 'Momen Tercetak', note: 'Wisuda, keluarga, dan komersil' },
-  { value: '100%', label: 'Garansi Warna Presisi', note: 'Tinta pigment asli non-luntur' },
-  { value: '30+', label: 'Pilihan Pigura & Frame', note: 'Kayu solid, fiber minimalis & kanvas' },
+  { value: '5+', label: 'Tahun Melayani Salatiga', note: 'Di Jl. Imam Bonjol, Salatiga' },
+  { value: '6', label: 'Hari Buka Seminggu', note: 'Senin–Sabtu, 09.00–18.00 WIB' },
+  { value: '3', label: 'Langkah Pesan Online', note: 'Pilih produk, unggah foto, bayar' },
+  { value: '2', label: 'Cara Ambil Pesanan', note: 'Ambil di toko atau dikirim' },
 ]
 
 const REASONS = [
   {
     icon: 'high_quality',
-    title: 'Hasil Berkualitas',
+    title: 'Hasil Rapi',
     description:
-      'Didukung mesin lab cetak terkalibrasi rutin dan kertas foto original bersertifikasi, menjamin spektrum warna akurat tanpa degradasi.',
-    highlight: 'Kalibrasi ICC Profile',
+      'Foto dicek dulu sebelum dicetak, supaya ukuran, kertas, dan jumlahnya sesuai pesanan Anda.',
+    highlight: 'Dicek sebelum dicetak',
     iconClass: 'bg-primary-fixed text-primary',
     highlightClass: 'text-primary',
   },
   {
     icon: 'bolt',
-    title: 'Proses Cepat & Kilat',
+    title: 'Pesan dari Rumah',
     description:
-      'Pencetakan pas foto, stiker, dan digital print selesai hitungan menit tanpa antrean berbelit. Pesan online lewat website, langsung ambil di toko.',
-    highlight: 'Layanan Expres 15 Mnt',
+      'Unggah foto dan bayar lewat website pada jam operasional, lalu pantau status pesanan sampai siap diambil atau dikirim.',
+    highlight: 'Status pesanan bisa dipantau',
     iconClass: 'bg-secondary-fixed text-secondary',
     highlightClass: 'text-secondary',
   },
   {
     icon: 'payments',
-    title: 'Harga Terjangkau',
+    title: 'Harga Jelas',
     description:
-      'Tarif transparan dan sangat bersahabat bagi mahasiswa UKSW, pelajar, keluarga, serta mitra pebisnis UMKM lokal Salatiga.',
-    highlight: 'Paket Bundling Hemat',
+      'Harga setiap produk tertera di katalog, jadi Anda tahu total biayanya sebelum membayar.',
+    highlight: 'Harga tertera di katalog',
     iconClass: 'bg-surface-container-high text-primary',
     highlightClass: 'text-primary',
   },
   {
     icon: 'sentiment_very_satisfied',
-    title: 'Pelayanan Ramah',
+    title: 'Mudah Ditanya',
     description:
-      'Staf berpengalaman siap membantu koreksi warna, cropping foto, hingga rekomendasi pigura yang paling cocok dengan ruangan Anda.',
-    highlight: 'Gratis Konsultasi Editing',
+      'Bingung memilih ukuran cetak atau pigura? Tanyakan langsung di toko atau lewat WhatsApp.',
+    highlight: 'Tanya lewat WhatsApp',
     iconClass: 'bg-surface-container-highest text-secondary',
     highlightClass: 'text-secondary',
   },
@@ -100,7 +100,7 @@ export function HomePage() {
               <div className="inline-flex items-center gap-2 rounded-full border border-primary-fixed bg-surface-container-high px-3 py-1.5 font-semibold text-primary">
                 <Icon name="verified" className="text-[18px]" />
                 <span className="text-label-sm tracking-wider uppercase">
-                  Laboratorium &amp; Studio No. 1 di Salatiga
+                  Studio &amp; Cetak Foto di Salatiga
                 </span>
               </div>
 
@@ -110,8 +110,8 @@ export function HomePage() {
                   <span className="text-primary">{SITE.name}</span>
                 </WordReveal>
                 <p className="max-w-2xl text-body-lg text-on-surface-variant">
-                  Pusat cetak foto presisi warna tinggi, pigura custom modern, dan studio dokumentasi
-                  profesional untuk setiap momen berharga Anda di Kota Salatiga.
+                  Cetak foto, pas foto, stiker, pigura, dan album di Salatiga. Datang langsung ke toko,
+                  atau pesan lewat website lalu ambil di toko atau minta dikirim.
                 </p>
               </div>
 
@@ -134,7 +134,7 @@ export function HomePage() {
 
               <div className="w-full pt-space-md">
                 <p className="mb-space-sm text-label-sm tracking-wider text-outline uppercase">
-                  Fasilitas &amp; Layanan Unggulan
+                  Layanan Kami
                 </p>
                 <ul className="flex flex-wrap gap-2">
                   {FEATURE_BADGES.map((badge) => (
@@ -176,9 +176,9 @@ export function HomePage() {
                     <Icon name="speed" className="text-[28px]" />
                   </div>
                   <div>
-                    <p className="text-headline-sm leading-tight text-on-surface">Cetak Kilat 15 Menit</p>
+                    <p className="text-headline-sm leading-tight text-on-surface">Bisa Ditunggu</p>
                     <p className="text-body-sm text-on-surface-variant">
-                      Pas foto, dokumen ijazah &amp; foto wisuda
+                      Pas foto &amp; cetak foto dalam jumlah sedikit
                     </p>
                   </div>
                 </Parallax>
@@ -210,12 +210,12 @@ export function HomePage() {
             <div className="flex flex-col gap-2">
               <div className="inline-flex items-center gap-2 text-label-md font-bold text-primary">
                 <Icon name="photo_camera_back" className="text-[18px]" />
-                <span>SOLUSI LENGKAP KEBUTUHAN VISUAL</span>
+                <span>LAYANAN KAMI</span>
               </div>
-              <WordReveal mode="scrub" className={SECTION_TITLE}>Layanan Kami – Dari Rekaman Momen hingga Cetakan Abadi</WordReveal>
+              <WordReveal mode="scrub" className={SECTION_TITLE}>Yang Bisa Kami Bantu</WordReveal>
               <p className="max-w-2xl text-body-lg text-on-surface-variant">
-                Peralatan cetak mutakhir dan keahlian studio mumpuni siap mewujudkan setiap cetak foto,
-                stiker, bingkai, dan souvenir Anda.
+                Dari foto studio sampai cetak, pigura, dan album. Harga lengkap setiap produk ada di
+                katalog.
               </p>
             </div>
             <AuthLink
@@ -277,9 +277,9 @@ export function HomePage() {
               <Icon name="workspace_premium" className="text-[18px]" />
               <span>KEUNGGULAN XPRESS PHOTO</span>
             </div>
-            <WordReveal mode="scrub" className={SECTION_TITLE}>Mengapa Memilih Kami? Kualitas Terbaik, Layanan Profesional</WordReveal>
+            <WordReveal mode="scrub" className={SECTION_TITLE}>Kenapa Pesan di Xpress Photo?</WordReveal>
             <p className="text-body-lg text-on-surface-variant">
-              Komitmen penuh menghadirkan standar mutu laboratorium foto dengan keramahan khas Salatiga.
+              Beberapa hal yang kami jaga setiap kali menerima pesanan Anda.
             </p>
           </div>
 
@@ -319,8 +319,7 @@ export function HomePage() {
               </div>
               <WordReveal className={SECTION_TITLE}>Galeri Portofolio Xpress Photo</WordReveal>
               <p className="max-w-2xl text-body-lg text-on-surface-variant">
-                Dokumentasi hasil cetak presisi laboratorium, bingkai custom, dan sesi studio fotografi di
-                Salatiga.
+                Contoh hasil cetak, pigura, dan foto studio yang pernah kami kerjakan.
               </p>
             </div>
             <AuthLink
