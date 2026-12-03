@@ -24,6 +24,8 @@ D:\project-rsi-xpo
 │  ├─ 03-seed.sql             data inti RSI + MEDIA
 │  ├─ 04-seed-miniworld.sql   data contoh 18 tabel SMBD
 │  ├─ 05-verify.sql           verifikasi skema & data
+│  ├─ 06-audit-append-only.sql audit log tidak bisa diubah/dihapus
+│  ├─ 07-subkategori-produk.sql kolom PRODUCTS.subkategori (Album & Frame)
 │  └─ backup\                 backup database (sebelum & sesudah migrasi)
 └─ docker-compose.yml   Garage (butuh Docker)
 ```
@@ -42,6 +44,7 @@ sqlcmd -S .\MSSQLSERVER03 -E -C -I -i db\03-seed.sql
 sqlcmd -S .\MSSQLSERVER03 -E -C -I -i db\04-seed-miniworld.sql
 sqlcmd -S .\MSSQLSERVER03 -E -C -I -i db\05-verify.sql
 sqlcmd -S .\MSSQLSERVER03 -E -C -I -i db\06-audit-append-only.sql
+sqlcmd -S .\MSSQLSERVER03 -E -C -I -i db\07-subkategori-produk.sql
 ```
 
 > `02-schema.sql` bagian F memisahkan **akun** (`USERS`: email, password, role, status)

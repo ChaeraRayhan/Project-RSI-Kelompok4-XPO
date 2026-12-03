@@ -16,6 +16,8 @@ export type ProductStatus = 'aktif' | 'nonaktif' | 'arsip'
 export interface Product {
   id: number
   categoryId: number
+  /** Subkategori (mis. "Album Magnetik"); null untuk kategori tanpa subkategori. Lihat lib/subcategories.ts. */
+  subkategori: string | null
   nama: string
   deskripsi: string | null
   spesifikasi: string | null

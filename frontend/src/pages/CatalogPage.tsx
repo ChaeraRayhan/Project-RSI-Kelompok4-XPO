@@ -29,6 +29,7 @@ import { ROUTES, SHOPPER_ROLES } from '../lib/navigation'
 import { printServiceForProduct } from '../lib/printing'
 import { scrollToElement, scrollToTop } from '../lib/smoothScroll'
 import { SITE } from '../lib/site'
+import { subcategoriesFor, subcategoryFromSearch } from '../lib/subcategories'
 import { useAuth } from '../context/AuthContext'
 import { isOrderingClosedFor, OUTSIDE_OPERATING_HOURS_MESSAGE } from '../lib/operatingHours'
 import { useLoginPrompt } from '../context/LoginPromptContext'
@@ -112,6 +113,8 @@ export function CatalogPage() {
   const { requireLogin } = useLoginPrompt()
   const [search, setSearch] = useState('')
   const [categoryId, setCategoryId] = useState<number | null>(() => categoryFromSearch(location.search))
+  // Subkategori dari Portofolio (/katalog?category=3&subkategori=Album%20Magnetik); null = semua.
+  const [subkategori, setSubkategori] = useState<string | null>(() => subcategoryFromSearch(location.search))
   const [stockFilter, setStockFilter] = useState<StockFilter>('all')
   const [sort, setSort] = useState<SortOption>('name')
   const [page, setPage] = useState(1)
@@ -125,8 +128,8 @@ export function CatalogPage() {
 
   const categoriesData = useApiData(() => catalogApi.categories(), [])
   const productsData = useApiData(
-    () => catalogApi.products({ search: debouncedSearch, category: categoryId, page, per_page: PER_PAGE }),
-    [debouncedSearch, categoryId, page],
+    () => catalogApi.products({ search: debouncedSearch, category: categoryId, subkategori, page, per_page: PER_PAGE }),
+    [debouncedSearch, categoryId, subkategori, page],
   )
   const categories = useMemo(() => categoriesData.data ?? [], [categoriesData.data])
   const meta = productsData.data?.meta ?? null
@@ -144,12 +147,14 @@ export function CatalogPage() {
   // Kata kunci / kategori berubah → kembali ke halaman 1.
   useEffect(() => {
     setPage(1)
-  }, [debouncedSearch, categoryId])
+  }, [debouncedSearch, categoryId, subkategori])
 
   const categoryNames = useMemo(
     () => new Map(categories.map((category) => [category.id, category.nama])),
     [categories],
   )
+  const subcategoryOptions = categoryId !== null ? subcategoriesFor(categoryNames.get(categoryId)) : []
+
 
   // Cari & kategori disaring backend; ketersediaan & urutan disaring di browser untuk halaman ini.
   const visibleProducts = useMemo(
@@ -231,9 +236,16 @@ export function CatalogPage() {
     navigate(ROUTES.orders)
   }
 
+  // Ganti kategori → subkategori kembali ke "semua".
+  function chooseCategory(next: number | null) {
+    setCategoryId(next)
+    setSubkategori(null)
+  }
+
   function resetFilters() {
     setSearch('')
     setCategoryId(null)
+    setSubkategori(null)
     setStockFilter('all')
     setSort('name')
     setPage(1)
@@ -327,7 +339,7 @@ export function CatalogPage() {
           <div className="flex items-center gap-2 overflow-x-auto pb-2" role="group" aria-label="Filter kategori">
             <button
               type="button"
-              onClick={() => setCategoryId(null)}
+              onClick={() => chooseCategory(null)}
               aria-pressed={categoryId === null}
               className={`${PILL_BASE} ${categoryId === null ? PILL_ACTIVE : PILL_IDLE}`}
             >
@@ -337,7 +349,7 @@ export function CatalogPage() {
               <button
                 key={category.id}
                 type="button"
-                onClick={() => setCategoryId(category.id)}
+                onClick={() => chooseCategory(category.id)}
                 aria-pressed={categoryId === category.id}
                 className={`${PILL_BASE} ${categoryId === category.id ? PILL_ACTIVE : PILL_IDLE}`}
               >
@@ -345,6 +357,30 @@ export function CatalogPage() {
               </button>
             ))}
           </div>
+
+          {categoryId !== null && subcategoryOptions.length > 0 && (
+            <div className="flex items-center gap-2 overflow-x-auto pb-2" role="group" aria-label="Filter subkategori">
+              <button
+                type="button"
+                onClick={() => setSubkategori(null)}
+                aria-pressed={subkategori === null}
+                className={`${PILL_BASE} ${subkategori === null ? PILL_ACTIVE : PILL_IDLE}`}
+              >
+                Semua {categoryNames.get(categoryId)}
+              </button>
+              {subcategoryOptions.map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  onClick={() => setSubkategori(option)}
+                  aria-pressed={subkategori === option}
+                  className={`${PILL_BASE} ${subkategori === option ? PILL_ACTIVE : PILL_IDLE}`}
+                >
+                  {option}
+                </button>
+              ))}
+            </div>
+          )}
 
           <div className="flex items-center justify-between pt-2 text-body-sm text-secondary">
             <p className="flex items-center gap-2" aria-live="polite">

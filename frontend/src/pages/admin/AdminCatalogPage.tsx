@@ -22,6 +22,7 @@ import { adminProductApi } from '../../lib/adminApi'
 import { catalogApi } from '../../lib/api'
 import { toApiError } from '../../lib/errors'
 import { formatRupiah } from '../../lib/format'
+import { subcategoriesFor } from '../../lib/subcategories'
 import {
   EMPTY_PRODUCT_FORM,
   PRODUCT_FIELD_ORDER,
@@ -51,6 +52,7 @@ function toForm(product: Product): ProductFormValues {
   return {
     nama: product.nama,
     categoryId: String(product.categoryId),
+    subkategori: product.subkategori ?? '',
     harga: product.harga !== null ? String(product.harga) : '',
     stok: String(product.stok),
     deskripsi: product.deskripsi ?? '',
@@ -109,6 +111,8 @@ export function AdminCatalogPage() {
   const [isCategoryOpen, setIsCategoryOpen] = useState(false)
 
   const categoryName = (id: number) => categories.data?.find((category) => category.id === id)?.nama ?? '—'
+  // Pilihan subkategori untuk kategori yang dipilih di form (kosong = kategori tanpa subkategori).
+  const subkategoriOptions = values.categoryId ? subcategoriesFor(categoryName(Number(values.categoryId))) : []
   const allProducts = overview.data?.data ?? []
   const lowStock = allProducts.filter((product) => product.stok > 0 && product.stok <= LOW_STOCK_THRESHOLD).length
   const outOfStock = allProducts.filter((product) => product.stok === 0).length
@@ -125,8 +129,15 @@ export function AdminCatalogPage() {
   }
 
   function update(field: keyof ProductFormValues, value: string) {
-    setValues((current) => ({ ...current, [field]: value }))
-    setErrors((current) => ({ ...current, [field]: undefined }))
+    setValues((current) => {
+      const next = { ...current, [field]: value }
+      // Ganti kategori → subkategori lama dikosongkan bila tidak ada di pilihan kategori baru.
+      if (field === 'categoryId' && !subcategoriesFor(categoryName(Number(value))).includes(next.subkategori)) {
+        next.subkategori = ''
+      }
+      return next
+    })
+    setErrors((current) => ({ ...current, [field]: undefined, ...(field === 'categoryId' ? { subkategori: undefined } : {}) }))
     setFormError(null)
   }
 
@@ -134,7 +145,7 @@ export function AdminCatalogPage() {
     event.preventDefault()
     if (isSaving) return
     const isNew = editing === null
-    const nextErrors = validateProductForm(values, image !== null, isNew)
+    const nextErrors = validateProductForm(values, image !== null, isNew, subkategoriOptions)
     setErrors(nextErrors)
     const first = firstErrorField(PRODUCT_FIELD_ORDER, nextErrors)
     if (first) {
@@ -317,7 +328,10 @@ export function AdminCatalogPage() {
                           <span className="font-semibold text-on-surface">{product.nama}</span>
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-on-surface">{categoryName(product.categoryId)}</td>
+                      <td className="px-4 py-3 text-on-surface">
+                        {categoryName(product.categoryId)}
+                        {product.subkategori && <span className="block text-body-sm text-on-surface-variant">{product.subkategori}</span>}
+                      </td>
                       <td className="px-4 py-3 text-right text-on-surface">{product.harga !== null ? formatRupiah(product.harga) : '—'}</td>
                       <td className="px-4 py-3 text-right">
                         <span
@@ -431,6 +445,29 @@ export function AdminCatalogPage() {
                   </select>
                 </Field>
               </div>
+              {subkategoriOptions.length > 0 && (
+                <Field
+                  id="produk-subkategori"
+                  label="Subkategori *"
+                  error={errors.subkategori}
+                  hint="Menentukan di kartu mana produk ini muncul pada halaman Portofolio dan filter Katalog."
+                >
+                  <select
+                    id="produk-subkategori"
+                    value={values.subkategori}
+                    onChange={(event) => update('subkategori', event.target.value)}
+                    aria-invalid={errors.subkategori ? true : undefined}
+                    className={`${FIELD_CLASS} h-12 ${errors.subkategori ? 'border-error' : 'border-outline-variant'}`}
+                  >
+                    <option value="">Pilih subkategori</option>
+                    {subkategoriOptions.map((option) => (
+                      <option key={option} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              )}
               <div className="grid gap-4 md:grid-cols-2">
                 <Field id="produk-harga" label="Harga (Rp) *" error={errors.harga} hint="Tanpa titik, mis. 15000">
                   <input

@@ -53,7 +53,7 @@ export function Footer() {
             >
               <BrandIcon brand="whatsapp" className="h-5 w-5 shrink-0 text-primary" />
               <span className="text-body-md font-semibold text-primary">
-                {SITE.whatsapp.display} (Telepon &amp; WA)
+                WhatsApp: {SITE.whatsapp.display}
               </span>
             </a>
             <ul aria-label="Media sosial" className="mt-1 flex flex-col gap-2">

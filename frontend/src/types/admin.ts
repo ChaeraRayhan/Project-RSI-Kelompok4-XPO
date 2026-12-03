@@ -22,6 +22,8 @@ export type UpdatableOrderStatus = Extract<OrderStatus, 'diterima' | 'dikemas' |
 export interface ProductPayload {
   nama: string
   categoryId: number
+  /** Wajib untuk kategori Album & Frame, null untuk kategori lain (lib/subcategories.ts). */
+  subkategori: string | null
   harga: number
   stok: number
   /** Hanya saat mengubah: stok ketika form dibuka, supaya penjualan sementara itu tidak tertimpa. */

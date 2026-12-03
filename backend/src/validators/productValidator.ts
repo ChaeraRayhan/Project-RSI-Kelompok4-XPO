@@ -7,8 +7,10 @@ export const productIdParamsSchema = z
   .strict();
 
 // TSD #12: ?search=&category=&page=1&per_page=15 (categoryId tetap diterima sebagai alias).
+// Tambahan 3 Des 2026: ?subkategori=<nama persis>, mis. "Album Magnetik" (dipakai Portofolio → Katalog).
 export const productListQuerySchema = paginated({
   search: z.string().trim().optional(),
+  subkategori: z.string().trim().min(1).max(50).optional(),
   category: z.coerce.number().int().positive().optional(),
   categoryId: z.coerce.number().int().positive().optional(),
 })
@@ -44,6 +46,14 @@ export const productInputSchema = z
       .max(9_999_999_999.99),
     stok: z.coerce.number().int().min(0).max(9999),
     categoryId: z.coerce.number().int().positive(),
+    // Opsional; string kosong dianggap tidak ada (null). Wajib-tidaknya per kategori diatur di form admin.
+    subkategori: z
+      .string()
+      .trim()
+      .max(50, 'subkategori maksimal 50 karakter')
+      .transform((value) => (value === '' ? null : sanitizeText(value)))
+      .nullable()
+      .optional(),
   })
   .strict();
 

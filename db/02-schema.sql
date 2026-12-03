@@ -1030,6 +1030,11 @@ IF COL_LENGTH('dbo.PRODUCTS', 'spesifikasi') IS NULL
     ALTER TABLE dbo.PRODUCTS ADD spesifikasi NVARCHAR(1000) NULL;
 GO
 
+-- Subkategori produk (3 Des 2026), mis. 'Album Magnetik', 'Frame Foto Linen'. NULL = tanpa subkategori.
+IF COL_LENGTH('dbo.PRODUCTS', 'subkategori') IS NULL
+    ALTER TABLE dbo.PRODUCTS ADD subkategori NVARCHAR(50) NULL;
+GO
+
 IF COL_LENGTH('dbo.PORTFOLIOS', 'foto') IS NULL
     ALTER TABLE dbo.PORTFOLIOS ADD foto NVARCHAR(255) NULL;
 GO
