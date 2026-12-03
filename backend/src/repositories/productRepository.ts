@@ -19,6 +19,9 @@ export class ProductRepository {
     if (filter.categoryId !== undefined) {
       conditions.push(eq(products.categoryId, filter.categoryId));
     }
+    if (filter.subkategori) {
+      conditions.push(eq(products.subkategori, filter.subkategori));
+    }
     const where = conditions.length > 0 ? and(...conditions) : undefined;
 
     const [rows, countRows] = await Promise.all([
@@ -26,6 +29,7 @@ export class ProductRepository {
         .select({
           id: products.id,
           categoryId: products.categoryId,
+          subkategori: products.subkategori,
           nama: products.nama,
           deskripsi: products.deskripsi,
           spesifikasi: products.spesifikasi,
@@ -53,6 +57,7 @@ export class ProductRepository {
       .select({
         id: products.id,
         categoryId: products.categoryId,
+        subkategori: products.subkategori,
         nama: products.nama,
         deskripsi: products.deskripsi,
         spesifikasi: products.spesifikasi,
@@ -107,6 +112,7 @@ export class ProductRepository {
       .output()
       .values({
         categoryId: input.categoryId,
+        subkategori: input.subkategori ?? null,
         nama: input.nama,
         deskripsi: input.deskripsi ?? null,
         spesifikasi: input.spesifikasi ?? null,
@@ -128,6 +134,7 @@ export class ProductRepository {
       .update(products)
       .set({
         categoryId: input.categoryId,
+        subkategori: input.subkategori ?? null,
         nama: input.nama,
         deskripsi: input.deskripsi ?? null,
         spesifikasi: input.spesifikasi ?? null,

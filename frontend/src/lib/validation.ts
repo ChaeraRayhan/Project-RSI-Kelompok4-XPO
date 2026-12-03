@@ -397,6 +397,7 @@ export function validateOptionalNote(value: string): string | undefined {
 export interface ProductFormValues {
   nama: string
   categoryId: string
+  subkategori: string
   harga: string
   stok: string
   deskripsi: string
@@ -405,8 +406,8 @@ export interface ProductFormValues {
 
 export type ProductField = keyof ProductFormValues | 'gambar'
 export type ProductErrors = Partial<Record<ProductField, string>>
-export const PRODUCT_FIELD_ORDER: ProductField[] = ['gambar', 'nama', 'categoryId', 'harga', 'stok', 'deskripsi', 'spesifikasi']
-export const EMPTY_PRODUCT_FORM: ProductFormValues = { nama: '', categoryId: '', harga: '', stok: '', deskripsi: '', spesifikasi: '' }
+export const PRODUCT_FIELD_ORDER: ProductField[] = ['gambar', 'nama', 'categoryId', 'subkategori', 'harga', 'stok', 'deskripsi', 'spesifikasi']
+export const EMPTY_PRODUCT_FORM: ProductFormValues = { nama: '', categoryId: '', subkategori: '', harga: '', stok: '', deskripsi: '', spesifikasi: '' }
 
 /** Angka dari input ("15.000" / "15000") → number; NaN bila tidak valid. */
 function parseNumber(value: string): number {
@@ -414,14 +415,25 @@ function parseNumber(value: string): number {
   return cleaned === '' ? Number.NaN : Number(cleaned)
 }
 
-/** Aturan productInputSchema: nama 1–100, kategori, harga > 0, stok 0–9999, deskripsi ≤ 500, spesifikasi ≤ 1000. */
-export function validateProductForm(values: ProductFormValues, hasImage: boolean, isNew: boolean): ProductErrors {
+/**
+ * Aturan productInputSchema: nama 1–100, kategori, harga > 0, stok 0–9999, deskripsi ≤ 500, spesifikasi ≤ 1000.
+ * subkategoriOptions: pilihan subkategori kategori terpilih; bila tidak kosong, subkategori wajib dipilih.
+ */
+export function validateProductForm(
+  values: ProductFormValues,
+  hasImage: boolean,
+  isNew: boolean,
+  subkategoriOptions: readonly string[] = [],
+): ProductErrors {
   const errors: ProductErrors = {}
   const nama = values.nama.trim()
   if (isNew && !hasImage) errors.gambar = 'Gambar produk wajib diunggah.'
   if (!nama) errors.nama = 'Nama produk wajib diisi.'
   else if (nama.length > 100) errors.nama = 'Nama produk maksimal 100 karakter.'
   if (!values.categoryId) errors.categoryId = 'Pilih kategori.'
+  else if (subkategoriOptions.length > 0 && !subkategoriOptions.includes(values.subkategori)) {
+    errors.subkategori = 'Pilih subkategori.'
+  }
   const harga = parseNumber(values.harga)
   if (!values.harga.trim()) errors.harga = 'Harga wajib diisi.'
   else if (!Number.isFinite(harga) || harga <= 0) errors.harga = 'Harga harus angka lebih dari 0.'
@@ -438,6 +450,7 @@ export function toProductPayload(values: ProductFormValues): ProductPayload {
   return {
     nama: values.nama.trim(),
     categoryId: Number(values.categoryId),
+    subkategori: values.subkategori.trim() || null,
     harga: parseNumber(values.harga),
     stok: parseNumber(values.stok),
     deskripsi: values.deskripsi.trim() || null,
