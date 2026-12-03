@@ -10,7 +10,7 @@ import { AdminHomeRedirect } from './components/admin/AdminHomeRedirect'
 import { RequireAuth } from './components/RequireAuth'
 import { AboutPage } from './pages/AboutPage'
 import { CatalogPage } from './pages/CatalogPage'
-import { ComingSoonPage } from './pages/ComingSoonPage'
+import { NotFoundPage } from './pages/NotFoundPage'
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
@@ -111,7 +111,7 @@ export function App() {
             <Route path="profil" element={<ProfilePage />} />
           </Route>
 
-          <Route path="*" element={<ComingSoonPage title="Halaman tidak ditemukan" />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
     </LoginPromptProvider>
