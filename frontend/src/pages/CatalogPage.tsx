@@ -30,6 +30,7 @@ import { printServiceForProduct } from '../lib/printing'
 import { scrollToElement, scrollToTop } from '../lib/smoothScroll'
 import { SITE } from '../lib/site'
 import { useAuth } from '../context/AuthContext'
+import { isOrderingClosedFor, OUTSIDE_OPERATING_HOURS_MESSAGE } from '../lib/operatingHours'
 import { useLoginPrompt } from '../context/LoginPromptContext'
 import type { CartItem } from '../types/cart'
 import type { Product } from '../types/catalog'
@@ -170,6 +171,11 @@ export function CatalogPage() {
       requireLogin({ reason: 'forbidden' })
       return false
     }
+    // Di luar jam operasional (Senin–Sabtu 09.00–18.00 WIB) customer tidak bisa memesan.
+    if (isOrderingClosedFor(user.role)) {
+      setToast({ message: OUTSIDE_OPERATING_HOURS_MESSAGE, tone: 'error' })
+      return false
+    }
     // Produk cetak butuh foto → lanjut di Percetakan dengan produk ini sudah terpilih.
     if (printServiceForProduct(product.nama, categoryNames.get(product.categoryId))) {
       navigate(`${ROUTES.printing}?produk=${product.id}`)
@@ -216,6 +222,10 @@ export function CatalogPage() {
   function handleCheckout() {
     if (!user) {
       requireLogin({ redirectTo: ROUTES.orders })
+      return
+    }
+    if (isOrderingClosedFor(user.role)) {
+      setToast({ message: OUTSIDE_OPERATING_HOURS_MESSAGE, tone: 'error' })
       return
     }
     navigate(ROUTES.orders)

@@ -6,7 +6,9 @@ import { Icon } from '../components/Icon'
 import { LoadingPanel } from '../components/LoadingPanel'
 import { OrderSteps } from '../components/OrderSteps'
 import { PageHero } from '../components/PageHero'
+import { useAuth } from '../context/AuthContext'
 import { usePrintCart } from '../context/PrintCartContext'
+import { isOrderingClosedFor, OUTSIDE_OPERATING_HOURS_MESSAGE } from '../lib/operatingHours'
 import { useApiData } from '../hooks/useApiData'
 import { useCart } from '../hooks/useCart'
 import { formatRupiah } from '../lib/format'
@@ -29,6 +31,7 @@ const REMOVE_BUTTON =
 
 export function OrdersPage() {
   const navigate = useNavigate()
+  const { user } = useAuth()
   const cart = useCart(true)
   const printCart = usePrintCart()
   const [actionError, setActionError] = useState<string | null>(null)
@@ -215,7 +218,14 @@ export function OrdersPage() {
               <FormFeedback error={actionError} />
               <button
                 type="button"
-                onClick={() => navigate(ROUTES.shipping)}
+                onClick={() => {
+                  // Di luar jam operasional customer tidak bisa lanjut membuat pesanan.
+                  if (isOrderingClosedFor(user?.role)) {
+                    setActionError(OUTSIDE_OPERATING_HOURS_MESSAGE)
+                    return
+                  }
+                  navigate(ROUTES.shipping)
+                }}
                 disabled={hasUnavailable}
                 className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 text-label-lg text-on-primary shadow-lg shadow-primary/20 transition-colors hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-50"
               >
