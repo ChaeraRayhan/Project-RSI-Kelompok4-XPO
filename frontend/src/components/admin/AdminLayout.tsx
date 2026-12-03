@@ -1,9 +1,12 @@
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Icon } from '../Icon'
+import { LoadingPanel } from '../LoadingPanel'
 import { PageErrorBoundary } from '../PageErrorBoundary'
 import { useAuth } from '../../context/AuthContext'
 import { IMAGES } from '../../lib/images'
+import { EASE_OUT } from '../../lib/motion'
 import { ROUTES, homeFor, pageLabelOf, panelLabelFor } from '../../lib/navigation'
 import { ROLE_LABELS, initialsOf } from '../../lib/profile'
 import { SITE } from '../../lib/site'
@@ -171,14 +174,30 @@ export function AdminLayout() {
       </aside>
 
       {/* Sidebar HP (laci) */}
+      <AnimatePresence>
       {isMenuOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
-          <button type="button" aria-label="Tutup menu admin" onClick={() => setIsMenuOpen(false)} className="absolute inset-0 bg-black/40" />
-          <aside id="menu-admin-hp" className="relative h-full w-72 max-w-[85vw] overflow-y-auto shadow-xl">
+        <motion.div
+          key="menu-admin"
+          className="fixed inset-0 z-50 flex lg:hidden"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+        >
+          <button type="button" aria-label="Tutup menu admin" onClick={() => setIsMenuOpen(false)} className="no-press absolute inset-0 bg-black/40" />
+          <motion.aside
+            id="menu-admin-hp"
+            className="relative h-full w-72 max-w-[85vw] overflow-y-auto shadow-xl"
+            initial={{ x: '-100%' }}
+            animate={{ x: 0 }}
+            exit={{ x: '-100%' }}
+            transition={{ duration: 0.32, ease: EASE_OUT }}
+          >
             <Sidebar onNavigate={() => setIsMenuOpen(false)} />
-          </aside>
-        </div>
+          </motion.aside>
+        </motion.div>
       )}
+      </AnimatePresence>
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-40 flex h-16 items-center justify-between gap-4 border-b border-outline-variant/40 bg-surface-container-lowest/95 px-margin-mobile backdrop-blur sm:px-8 lg:h-20">
@@ -208,9 +227,18 @@ export function AdminLayout() {
         </header>
 
         <main className="flex-1 px-margin-mobile py-6 sm:px-8 lg:px-9 lg:py-9">
-          <PageErrorBoundary key={pathname}>
-            <Outlet />
-          </PageErrorBoundary>
+          <motion.div
+            key={pathname}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.28, ease: EASE_OUT }}
+          >
+            <PageErrorBoundary>
+              <Suspense fallback={<LoadingPanel label="Memuat halaman…" />}>
+                <Outlet />
+              </Suspense>
+            </PageErrorBoundary>
+          </motion.div>
         </main>
 
         <footer className="flex flex-col gap-1 px-margin-mobile pb-8 text-body-sm text-outline sm:flex-row sm:justify-between sm:px-8 lg:px-9">

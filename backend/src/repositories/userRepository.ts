@@ -99,6 +99,36 @@ export class UserRepository {
     return rows[0];
   }
 
+async findPasswordHashById(id: number): Promise<string | undefined> {
+  const db = await getDb();
+
+  const rows = await db
+    .select({ passwordHash: users.passwordHash })
+    .from(users)
+    .where(and(eq(users.id, id), isNull(users.deletedAt)))
+    .orderBy(asc(users.id))
+    .offset(0)
+    .fetch(1);
+
+  return rows[0]?.passwordHash;
+}
+
+
+  async updatePasswordHash(
+  id: number,
+  passwordHash: string
+): Promise<void> {
+  const db = await getDb();
+
+  await db
+    .update(users)
+    .set({
+      passwordHash,
+      updatedAt: sql`SYSDATETIME()`,
+    })
+    .where(eq(users.id, id));
+}
+
   /** Data akun untuk GET /auth/me: diambil dari database, bukan dari isi token (TSD #5). */
   async findMeById(id: number) {
     const db = await getDb();
@@ -185,44 +215,52 @@ export class UserRepository {
    * satu transaksi, sehingga tidak ada akun customer tanpa data orang.
    * role dan status diisi default oleh database ('customer', 'aktif').
    */
+
+
   async create(input: CreateUserInput) {
     const db = await getDb();
-    return db.transaction(async (tx) => {
-      await assertPhoneFree(tx, input.noHp);
-      const userRows = await tx
-        .insert(users)
-        .output({ id: users.id, email: users.email, role: users.role, status: users.status })
-        .values({ email: input.email, passwordHash: input.passwordHash });
-      const user = userRows[0];
-      if (!user) return undefined;
 
-      await tx.insert(pelanggan).values({
-        userId: user.id,
-        nama: input.nama,
-        noHp: input.noHp,
-        alamat: input.alamat ?? null,
-      });
+    return db.transaction(
+      async (tx) => {
+        // STEP 1: Periksa nomor HP
+        await assertPhoneFree(tx, input.noHp);
 
-      return { ...user, nama: input.nama, noHp: input.noHp, alamat: input.alamat ?? null };
-    }, { isolationLevel: 'serializable' });
+        // STEP 2: Buat akun USERS
+        const userRows = await tx
+          .insert(users)
+          .output({
+            id: users.id,
+            email: users.email,
+            role: users.role,
+            status: users.status,
+          })
+          .values({
+            email: input.email,
+            passwordHash: input.passwordHash,
+          });
+
+        const user = userRows[0];
+        if (!user) return undefined;
+
+        // STEP 3: Buat profil PELANGGAN
+        await tx.insert(pelanggan).values({
+          userId: user.id,
+          nama: input.nama,
+          noHp: input.noHp,
+          alamat: input.alamat ?? null,
+        });
+
+        return {
+          ...user,
+          nama: input.nama,
+          noHp: input.noHp,
+          alamat: input.alamat ?? null,
+        };
+      },
+      { isolationLevel: 'serializable' },
+    );
   }
 
-  async updatePasswordHash(id: number, passwordHash: string): Promise<void> {
-    const db = await getDb();
-    await db
-      .update(users)
-      .set({ passwordHash, updatedAt: sql`SYSDATETIME()` })
-      .where(eq(users.id, id));
-  }
-
-  async findPasswordHashById(id: number): Promise<string | undefined> {
-    const db = await getDb();
-    const rows = await db
-      .select({ passwordHash: users.passwordHash })
-      .from(users)
-      .where(and(eq(users.id, id), isNull(users.deletedAt)));
-    return rows[0]?.passwordHash;
-  }
 
   /**
    * Menulis data orang ke tabel yang sesuai dengan role akun:

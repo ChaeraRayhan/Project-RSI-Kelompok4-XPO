@@ -8,6 +8,7 @@ import {
   productIdParamsSchema,
   productInputSchema,
   productListQuerySchema,
+  productUpdateSchema,
 } from '../validators/productValidator.ts';
 
 const productRouter = Router();
@@ -40,7 +41,7 @@ productRouter.put(
   authorize('admin', 'super_admin'),
   imageUpload('gambar', env.upload.maxImageMb, CATALOG_UPLOAD_CODES),
   validateImageContent,
-  validate(productInputSchema, 'body', { invalid: 'ERR-UGP-04' }),
+  validate(productUpdateSchema, 'body', { invalid: 'ERR-UGP-04' }),
   validate(productIdParamsSchema, 'params'),
   productController.update,
 );

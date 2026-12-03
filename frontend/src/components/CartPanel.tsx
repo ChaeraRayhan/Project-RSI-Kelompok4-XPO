@@ -1,6 +1,9 @@
+import { AnimatePresence, motion } from 'motion/react'
 import { Icon } from './Icon'
+import { NumberPop } from './motion/NumberPop'
 import { cartTotal } from '../lib/cart'
 import { formatRupiah } from '../lib/format'
+import { EASE_OUT, SPRING_SOFT } from '../lib/motion'
 import type { CartItem } from '../types/cart'
 
 interface CartPanelProps {
@@ -49,7 +52,7 @@ export function CartPanel({ items, isGuest, onLogin, onChangeQty, onRemove, onCh
           </div>
           {!isGuest && (
             <span className="shrink-0 rounded-full bg-surface-container-high px-2.5 py-1 text-label-sm font-bold text-primary">
-              {items.length} Item Dipilih
+              <NumberPop value={items.length} /> Item Dipilih
             </span>
           )}
         </div>
@@ -80,10 +83,18 @@ export function CartPanel({ items, isGuest, onLogin, onChangeQty, onRemove, onCh
         ) : (
           <>
             <ul className="flex flex-col gap-3">
+              <AnimatePresence initial={false} mode="popLayout">
               {items.map((item) => {
                 const atMax = item.qty >= item.product.stok
                 return (
-                  <li key={item.id} className="flex items-center gap-3 rounded-xl bg-surface-container-low/60 p-3">
+                  <motion.li
+                    key={item.id}
+                    layout="position"
+                    initial={{ opacity: 0, x: 24 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: 24, transition: { duration: 0.18, ease: EASE_OUT } }}
+                    transition={SPRING_SOFT}
+                    className="flex items-center gap-3 rounded-xl bg-surface-container-low/60 p-3">
                     <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-surface-container text-outline">
                       {item.product.fotoUrl ? (
                         <img src={item.product.fotoUrl} alt="" className="h-full w-full object-cover" />
@@ -111,7 +122,7 @@ export function CartPanel({ items, isGuest, onLogin, onChangeQty, onRemove, onCh
                             <Icon name="remove" className="text-[16px]" />
                           </button>
                           <span className="min-w-6 text-center font-semibold" aria-live="polite">
-                            {item.qty}
+                            <NumberPop value={item.qty} />
                           </span>
                           <button
                             type="button"
@@ -135,9 +146,10 @@ export function CartPanel({ items, isGuest, onLogin, onChangeQty, onRemove, onCh
                     >
                       <Icon name="delete" className="text-[16px]" />
                     </button>
-                  </li>
+                  </motion.li>
                 )
               })}
+              </AnimatePresence>
             </ul>
 
             <dl className="flex flex-col gap-2 rounded-xl bg-surface-container-low/40 p-4">
@@ -152,7 +164,9 @@ export function CartPanel({ items, isGuest, onLogin, onChangeQty, onRemove, onCh
               <div className="my-1 h-px bg-outline-variant/30" />
               <div className="flex items-baseline justify-between">
                 <dt className="text-label-md font-semibold text-on-surface">Total Sementara</dt>
-                <dd className="text-headline-md font-extrabold text-primary">{formatRupiah(total)}</dd>
+                <dd className="text-headline-md font-extrabold text-primary">
+                  <NumberPop value={formatRupiah(total)} />
+                </dd>
               </div>
             </dl>
 
@@ -172,7 +186,7 @@ export function CartPanel({ items, isGuest, onLogin, onChangeQty, onRemove, onCh
               className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary-container text-label-lg font-semibold text-on-primary shadow-[0_4px_12px_-2px_rgba(163,59,43,0.3)] transition-all hover:bg-primary disabled:cursor-not-allowed disabled:opacity-50"
             >
               <span>Lanjut ke Detail Pesanan</span>
-              <Icon name="arrow_forward" className="text-[18px]" />
+              <Icon name="arrow_forward" className="nudge text-[18px]" />
             </button>
           </>
         )}

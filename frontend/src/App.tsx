@@ -1,21 +1,16 @@
+import { lazy } from 'react'
+import { MotionConfig } from 'motion/react'
 import { Navigate, Route, Routes } from 'react-router-dom'
+import { SmoothScroll } from './components/motion/SmoothScroll'
 import { PublicLayout } from './components/PublicLayout'
 import { AdminLayout } from './components/admin/AdminLayout'
 import { LoginPromptProvider } from './context/LoginPromptContext'
 import { ADMIN_ROLES } from './lib/admin'
 import { AdminHomeRedirect } from './components/admin/AdminHomeRedirect'
-import { AdminAccountDetailPage } from './pages/admin/AdminAccountDetailPage'
-import { AdminAccountsPage } from './pages/admin/AdminAccountsPage'
-import { AdminCatalogPage } from './pages/admin/AdminCatalogPage'
-import { AdminCreateAdminPage } from './pages/admin/AdminCreateAdminPage'
-import { AdminDashboardPage } from './pages/admin/AdminDashboardPage'
-import { AdminOrdersPage } from './pages/admin/AdminOrdersPage'
-import { AdminPortfolioPage } from './pages/admin/AdminPortfolioPage'
-import { AdminProfilePage } from './pages/admin/AdminProfilePage'
 import { RequireAuth } from './components/RequireAuth'
 import { AboutPage } from './pages/AboutPage'
 import { CatalogPage } from './pages/CatalogPage'
-import { ComingSoonPage } from './pages/ComingSoonPage'
+import { NotFoundPage } from './pages/NotFoundPage'
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
@@ -32,8 +27,20 @@ import { RegisterPage } from './pages/RegisterPage'
 import { ResetPasswordPage } from './pages/ResetPasswordPage'
 import { ShippingPage } from './pages/ShippingPage'
 
+// Halaman admin dimuat terpisah: pelanggan tidak ikut mengunduhnya (Suspense ada di AdminLayout).
+const AdminAccountDetailPage = lazy(() => import('./pages/admin/AdminAccountDetailPage').then((module) => ({ default: module.AdminAccountDetailPage })))
+const AdminAccountsPage = lazy(() => import('./pages/admin/AdminAccountsPage').then((module) => ({ default: module.AdminAccountsPage })))
+const AdminCatalogPage = lazy(() => import('./pages/admin/AdminCatalogPage').then((module) => ({ default: module.AdminCatalogPage })))
+const AdminCreateAdminPage = lazy(() => import('./pages/admin/AdminCreateAdminPage').then((module) => ({ default: module.AdminCreateAdminPage })))
+const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage').then((module) => ({ default: module.AdminDashboardPage })))
+const AdminOrdersPage = lazy(() => import('./pages/admin/AdminOrdersPage').then((module) => ({ default: module.AdminOrdersPage })))
+const AdminPortfolioPage = lazy(() => import('./pages/admin/AdminPortfolioPage').then((module) => ({ default: module.AdminPortfolioPage })))
+const AdminProfilePage = lazy(() => import('./pages/admin/AdminProfilePage').then((module) => ({ default: module.AdminProfilePage })))
+
 export function App() {
   return (
+    <MotionConfig reducedMotion="user">
+    <SmoothScroll />
     <LoginPromptProvider>
       <Routes>
         {/*
@@ -104,9 +111,10 @@ export function App() {
             <Route path="profil" element={<ProfilePage />} />
           </Route>
 
-          <Route path="*" element={<ComingSoonPage title="Halaman tidak ditemukan" />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
     </LoginPromptProvider>
+    </MotionConfig>
   )
 }

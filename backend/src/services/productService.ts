@@ -7,7 +7,7 @@ import { buildMeta } from '../utils/response.ts';
 import { StorageService } from './storageService.ts';
 import type { AuthUser } from '../utils/jwt.ts';
 import type { UploadedImage } from '../middlewares/upload.ts';
-import type { ProductInput, ProductListQuery } from '../validators/productValidator.ts';
+import type { ProductInput, ProductUpdateInput, ProductListQuery } from '../validators/productValidator.ts';
 
 function getSqlErrorNumber(error: unknown): number | undefined {
   let current: unknown = error;
@@ -143,7 +143,7 @@ export class ProductService {
     return this.toDto(product, true);
   }
 
-  async update(actor: AuthUser, id: number, input: ProductInput, image?: UploadedImage) {
+  async update(actor: AuthUser, id: number, input: ProductUpdateInput, image?: UploadedImage) {
     const before = await this.productRepository.findById(id);
     if (!before || before.status === 'arsip') throw new NotFoundError('Produk tidak ditemukan');
     await this.ensureCategoryExists(input.categoryId);
@@ -167,6 +167,15 @@ export class ProductService {
     }
     if (!after) {
       if (newFotoKey) await this.removeUploadedPhoto(newFotoKey);
+      const current = await this.productRepository.findById(id);
+      if (current && input.stokAwal !== undefined && current.stok !== input.stokAwal) {
+        throw new AppError(
+          409,
+          `Stok berubah dari ${input.stokAwal} menjadi ${current.stok} karena ada pesanan. Periksa lagi lalu simpan ulang.`,
+          null,
+          'ERR-STK-01',
+        );
+      }
       throw new NotFoundError('Produk tidak ditemukan');
     }
 

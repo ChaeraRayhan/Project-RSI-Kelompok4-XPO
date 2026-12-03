@@ -1,7 +1,7 @@
 import { and, asc, eq, sql } from 'drizzle-orm';
 import { getDb } from '../db/index.ts';
 import { cartItems, categories, orderItems, products } from '../db/schema.ts';
-import type { ProductInput, ProductListQuery } from '../validators/productValidator.ts';
+import type { ProductInput, ProductUpdateInput, ProductListQuery } from '../validators/productValidator.ts';
 
 export interface ProductListFilter extends ProductListQuery {
   offset: number;
@@ -117,8 +117,13 @@ export class ProductRepository {
     return rows[0];
   }
 
-  async update(id: number, input: ProductInput, fotoKey?: string) {
+  /**
+   * Tanpa stokAwal, stok ditulis apa adanya. Dengan stokAwal: stok yang tidak diubah admin dibiarkan,
+   * dan stok yang diubah hanya disimpan bila belum berubah sejak form dibuka (0 baris = bentrok).
+   */
+  async update(id: number, input: ProductUpdateInput, fotoKey?: string) {
     const db = await getDb();
+    const stokDiubah = input.stokAwal === undefined || input.stok !== input.stokAwal;
     const rows = await db
       .update(products)
       .set({
@@ -127,12 +132,17 @@ export class ProductRepository {
         deskripsi: input.deskripsi ?? null,
         spesifikasi: input.spesifikasi ?? null,
         harga: input.harga.toFixed(2),
-        stok: input.stok,
+        ...(stokDiubah ? { stok: input.stok } : {}),
         ...(fotoKey !== undefined ? { foto: fotoKey } : {}),
         updatedAt: sql`SYSDATETIME()`,
       })
       .output()
-      .where(eq(products.id, id));
+      .where(
+        and(
+          eq(products.id, id),
+          stokDiubah && input.stokAwal !== undefined ? eq(products.stok, input.stokAwal) : undefined,
+        ),
+      );
     return rows[0];
   }
 

@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { Icon } from '../components/Icon'
+import { Reveal } from '../components/motion/Reveal'
+import { WordReveal } from '../components/motion/WordReveal'
 import { PasswordField } from '../components/PasswordField'
 import { TextField } from '../components/TextField'
 import { useAuth } from '../context/AuthContext'
@@ -128,14 +130,6 @@ export function LoginPage() {
 
   return (
     <section className="relative w-full overflow-hidden py-10 lg:py-16">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-40 -left-20 h-96 w-96 rounded-full bg-primary-container/15 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 right-0 h-80 w-80 rounded-full bg-secondary-container/30 blur-3xl"
-      />
 
       <div className="relative mx-auto max-w-7xl px-margin-mobile sm:px-margin">
         <div className="grid grid-cols-1 items-center gap-space-xl lg:grid-cols-2 lg:gap-gutter">
@@ -147,11 +141,11 @@ export function LoginPage() {
                 Selamat Datang Kembali
               </span>
             </div>
-            <h1 className="mb-6 text-[34px] leading-[1.15] font-extrabold tracking-tight text-on-surface sm:text-[42px] lg:text-[46px]">
+            <WordReveal as="h1" mode="load" className="mb-6 text-[34px] leading-[1.15] font-extrabold tracking-tight text-on-surface sm:text-[42px] lg:text-[46px]">
               Masuk ke Akun
               <br />
               Pelanggan
-            </h1>
+            </WordReveal>
             <p className="max-w-xl text-[15px] leading-relaxed text-on-surface-variant sm:text-body-lg">
               Akses kembali riwayat pesanan Anda, pantau status pengerjaan cetak foto dan bingkai
               langsung dari studio Xpress Photo Salatiga, serta nikmati kemudahan pemesanan cepat
@@ -160,7 +154,7 @@ export function LoginPage() {
           </div>
 
           {/* Kolom kanan: kartu login */}
-          <div className="mx-auto w-full max-w-xl lg:max-w-none">
+          <Reveal y={24} delay={0.1} className="mx-auto w-full max-w-xl lg:max-w-none">
             <div className="relative rounded-2xl border border-surface-container-high/50 bg-surface-container-lowest p-6 shadow-xl sm:p-8">
               <div className="mb-6 flex items-center gap-3">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-container text-on-primary shadow-md">
@@ -216,7 +210,8 @@ export function LoginPage() {
               {formError && !isBlocked && (
                 <div
                   role="alert"
-                  className="mb-4 flex items-start gap-2 rounded-lg border border-error/30 bg-error-container/40 p-3 text-body-sm text-error"
+                  key={formError}
+                  className="alert-in mb-4 flex items-start gap-2 rounded-lg border border-error/30 bg-error-container/40 p-3 text-body-sm text-error"
                 >
                   <Icon name="error" className="mt-0.5 shrink-0 text-[18px]" />
                   <span>
@@ -289,7 +284,7 @@ export function LoginPage() {
                   ) : (
                     <>
                       <span>Masuk ke Akun</span>
-                      <Icon name="arrow_forward" className="text-[18px]" />
+                      <Icon name="arrow_forward" className="nudge text-[18px]" />
                     </>
                   )}
                 </button>
@@ -312,7 +307,7 @@ export function LoginPage() {
                 <span>Kata sandi Anda disimpan terenkripsi dan tidak pernah ditampilkan.</span>
               </div>
             </div>
-          </div>
+          </Reveal>
         </div>
       </div>
     </section>

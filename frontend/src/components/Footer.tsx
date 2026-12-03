@@ -97,7 +97,7 @@ export function Footer() {
             <ul className="flex flex-col gap-2 text-body-md text-on-surface-variant">
               {QUICK_LINKS.map((link) => (
                 <li key={link.label}>
-                  <AuthLink to={link.to} className="transition-colors hover:text-primary">
+                  <AuthLink to={link.to} className="link-sweep hover:text-primary">
                     {link.label}
                   </AuthLink>
                 </li>

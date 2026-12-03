@@ -48,4 +48,11 @@ export const productInputSchema = z
   .strict();
 
 export type ProductListQuery = z.infer<typeof productListQuerySchema>;
+// Saat mengubah: stokAwal = stok yang dilihat admin ketika membuka form. Bila stok berubah
+// sementara itu (ada pesanan), perubahan stok ditolak agar penjualan tidak tertimpa.
+export const productUpdateSchema = productInputSchema.extend({
+  stokAwal: z.coerce.number().int().min(0).max(9999).optional(),
+});
+
 export type ProductInput = z.infer<typeof productInputSchema>;
+export type ProductUpdateInput = z.infer<typeof productUpdateSchema>;

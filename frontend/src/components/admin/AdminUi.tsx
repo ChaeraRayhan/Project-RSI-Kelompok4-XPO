@@ -53,9 +53,9 @@ export function MetricCard({
       <span className="text-body-sm text-primary-container">{context}</span>
     </>
   )
-  const className = `${ADMIN_CARD} flex min-w-0 flex-col gap-3 overflow-hidden p-5 text-left transition-all ${
+  const className = `${ADMIN_CARD} flex min-w-0 flex-col gap-3 overflow-hidden p-5 text-left ${
     active ? 'ring-2 ring-primary-container' : ''
-  } ${onClick ? 'hover:border-primary-container/60 hover:shadow-md' : ''}`
+  } ${onClick ? 'lift hover:border-primary-container/60' : ''}`
   return onClick ? (
     <button type="button" onClick={onClick} aria-pressed={active} className={className}>
       {body}

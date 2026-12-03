@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { FormFeedback } from '../components/FormFeedback'
 import { Icon } from '../components/Icon'
 import { PageHero } from '../components/PageHero'
@@ -8,7 +8,10 @@ import { OrderSteps } from '../components/OrderSteps'
 import { PrintCartPanel } from '../components/PrintCartPanel'
 import { PrintDropzone } from '../components/PrintDropzone'
 import { PrintFileCard } from '../components/PrintFileCard'
+import { useAuth } from '../context/AuthContext'
 import { usePrintCart } from '../context/PrintCartContext'
+import { OperatingHoursNotice } from '../components/OperatingHoursNotice'
+import { isOrderingClosedFor } from '../lib/operatingHours'
 import { useApiData } from '../hooks/useApiData'
 import { catalogApi } from '../lib/api'
 import { formatRupiah } from '../lib/format'
@@ -26,6 +29,8 @@ import {
   formatFileSize,
   printServiceForProduct,
   printServiceOf,
+  sizesForProduct,
+  specForProduct,
   validatePrintFile,
 } from '../lib/printing'
 import type { DraftPrintFile, PrintSpec } from '../lib/printing'
@@ -60,6 +65,8 @@ interface RejectedFile {
 
 export function PrintingPage() {
   const navigate = useNavigate()
+  const { user } = useAuth()
+  const location = useLocation()
   const printCart = usePrintCart()
   const categoriesData = useApiData(() => catalogApi.categories(), [])
   const productsData = useApiData(() => catalogApi.products({ per_page: 100 }), [])
@@ -73,6 +80,7 @@ export function PrintingPage() {
   const [showAll, setShowAll] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
+  const [isClosedNoticeOpen, setIsClosedNoticeOpen] = useState(false)
 
   // Cabut URL pratinjau draf yang belum masuk keranjang saat halaman ditinggalkan.
   const draftsRef = useRef(drafts)
@@ -95,6 +103,22 @@ export function PrintingPage() {
     [productsData.data, categoryNames, service],
   )
   const selectedProduct = printProducts.find((product) => product.id === productId) ?? null
+  // Ukuran mengikuti produk yang dipilih, karena harganya untuk ukuran itu.
+  const activeSpec = selectedProduct ? specForProduct(spec, selectedProduct.nama) : spec
+  const sizeOptions = selectedProduct ? sizesForProduct(service, selectedProduct.nama) : [activeSpec.ukuranCetak]
+
+  // Dari Katalog (/percetakan?produk=<id>) → layanan & produk itu langsung terpilih, sekali saja.
+  const preselected = useRef(false)
+  useEffect(() => {
+    if (preselected.current || !productsData.data || !categoriesData.data) return
+    preselected.current = true
+    const wanted = productsData.data.data.find((product) => product.id === Number(new URLSearchParams(location.search).get('produk')))
+    const wantedService = wanted ? printServiceForProduct(wanted.nama, categoryNames.get(wanted.categoryId)) : null
+    if (!wanted || !wantedService) return
+    setService(wantedService)
+    setSpec(defaultPrintSpec(wantedService))
+    setProductId(wanted.id)
+  }, [productsData.data, categoriesData.data, categoryNames, location.search])
 
   // Layanan berganti / produk selesai dimuat → pilih produk pertama yang masih ada stoknya.
   useEffect(() => {
@@ -189,7 +213,7 @@ export function PrintingPage() {
       return
     }
     // URL pratinjau berpindah ke keranjang (tidak dicabut di sini).
-    printCart.addJob({ product: toPrintProduct(selectedProduct), spec, files: drafts })
+    printCart.addJob({ product: toPrintProduct(selectedProduct), spec: activeSpec, files: drafts })
     setDrafts([])
     setShowAll(false)
     setRejected([])
@@ -308,16 +332,17 @@ export function PrintingPage() {
                 <label className="flex flex-col gap-1.5">
                   <span className="text-label-md text-on-surface">Ukuran Cetak</span>
                   <select
-                    value={spec.ukuranCetak}
+                    value={activeSpec.ukuranCetak}
                     onChange={(event) => setSpec((current) => ({ ...current, ukuranCetak: event.target.value }))}
                     className={`${inputClass(false)} h-11 cursor-pointer px-3`}
                   >
-                    {serviceOption.sizes.map((size) => (
+                    {sizeOptions.map((size) => (
                       <option key={size} value={size}>
                         {size}
                       </option>
                     ))}
                   </select>
+                  <span className="text-body-sm text-on-surface-variant">Mengikuti produk. Untuk ukuran lain, pilih produk lain di atas.</span>
                 </label>
                 <label className="flex flex-col gap-1.5">
                   <span className="text-label-md text-on-surface">{service === 'stiker' ? 'Jenis Bahan' : 'Jenis Kertas'}</span>
@@ -468,8 +493,16 @@ export function PrintingPage() {
             total={printCart.total}
             isPersistent={printCart.isPersistent}
             onRemove={printCart.removeJob}
-            onCheckout={() => navigate(ROUTES.orders)}
+            onCheckout={() => {
+              // Di luar jam operasional customer tidak diarahkan ke halaman pesanan.
+              if (isOrderingClosedFor(user?.role)) {
+                setIsClosedNoticeOpen(true)
+                return
+              }
+              navigate(ROUTES.orders)
+            }}
           />
+          <OperatingHoursNotice open={isClosedNoticeOpen} onClose={() => setIsClosedNoticeOpen(false)} />
         </div>
       </div>
     </div>

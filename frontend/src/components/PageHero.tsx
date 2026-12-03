@@ -1,5 +1,8 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { Parallax } from './motion/Parallax'
+import { Reveal } from './motion/Reveal'
+import { WordReveal } from './motion/WordReveal'
 import { IMAGES } from '../lib/images'
 import { ROUTES } from '../lib/navigation'
 
@@ -27,7 +30,7 @@ interface PageHeroProps {
  */
 export function PageHero({ crumb, title, description, stats, aside }: PageHeroProps) {
   const right = stats ? (
-    <dl className="grid w-full grid-cols-2 gap-3 md:w-[420px]">
+    <Reveal as="dl" y={18} delay={0.25} className="grid w-full grid-cols-2 gap-3 md:w-[420px]">
       {stats.slice(0, 4).map((stat) => (
         <div
           key={stat.label}
@@ -37,7 +40,7 @@ export function PageHero({ crumb, title, description, stats, aside }: PageHeroPr
           <dt className="mt-1 line-clamp-2 text-body-sm leading-snug text-surface-container-low">{stat.label}</dt>
         </div>
       ))}
-    </dl>
+    </Reveal>
   ) : aside ? (
     <div className="flex w-full md:w-[420px] md:justify-end">{aside}</div>
   ) : null
@@ -45,14 +48,12 @@ export function PageHero({ crumb, title, description, stats, aside }: PageHeroPr
   return (
     <section className="relative w-full overflow-hidden bg-primary text-on-primary">
       {/* Foto toko (buram) + lapisan merah */}
-      <div
-        aria-hidden="true"
-        className="absolute -inset-6 scale-105 bg-cover bg-[center_45%] blur-[3px]"
+      <Parallax
+        distance={48}
+        className="absolute -inset-x-6 -top-20 -bottom-6 scale-105 bg-cover bg-[center_45%] blur-[3px]"
         style={{ backgroundImage: `url('${IMAGES.HERO_BG}')` }}
       />
       <div aria-hidden="true" className="absolute inset-0 bg-linear-to-r from-primary/95 via-primary-container/88 to-primary-container/72" />
-      <div aria-hidden="true" className="pointer-events-none absolute -right-24 -bottom-24 h-96 w-96 rounded-full bg-primary-fixed/15 blur-3xl" />
-
       <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-gutter px-margin-mobile py-10 sm:px-margin md:min-h-[320px] md:grid-cols-[minmax(0,1fr)_auto] md:py-12">
         <div className="flex min-w-0 flex-col gap-3">
           <nav aria-label="Breadcrumb" className="self-start">
@@ -67,7 +68,9 @@ export function PageHero({ crumb, title, description, stats, aside }: PageHeroPr
               <li aria-current="page">{crumb}</li>
             </ol>
           </nav>
-          <h1 className="max-w-3xl text-display-hero-mobile tracking-tight text-on-primary sm:text-display-hero">{title}</h1>
+          <WordReveal as="h1" mode="load" delay={0.1} className="max-w-3xl text-display-hero-mobile tracking-tight text-on-primary sm:text-display-hero">
+            {title}
+          </WordReveal>
           <p className="max-w-2xl text-body-lg text-surface-container-low/95">{description}</p>
         </div>
         {right}

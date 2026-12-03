@@ -353,7 +353,7 @@ export const swaggerSpec = {
         responses: { 200: success('Detail produk berhasil diambil', ref('Product')), ...COMMON_ERRORS },
       }),
       put: op({
-        summary: 'Ubah produk (gambar opsional)',
+        summary: 'Ubah produk (gambar opsional; stokAwal opsional, 409 ERR-STK-01 bila stok sudah berubah)',
         tag: 'Produk',
         auth: true,
         params: ['id'],
@@ -800,6 +800,8 @@ export const swaggerSpec = {
         alamatKirim: str({ nullable: true }),
         totalHarga: num(),
         createdAt: str({ format: 'date-time' }),
+        namaCustomer: str({ description: 'Hanya di daftar pesanan untuk admin dan super admin.' }),
+        pelanggan: obj({ nama: str(), noHp: str({ nullable: true }), alamat: str({ nullable: true }), email: str() }, []),
       }),
       PrintFile: obj({
         id: int(),

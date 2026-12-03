@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import { getUser } from '../middlewares/auth.ts';
 import { getValidated } from '../middlewares/validate.ts';
 import { ProductService } from '../services/productService.ts';
-import type { ProductInput, ProductListQuery } from '../validators/productValidator.ts';
+import type { ProductInput, ProductUpdateInput, ProductListQuery } from '../validators/productValidator.ts';
 import { sendSuccess } from '../utils/response.ts';
 
 export class ProductController {
@@ -36,7 +36,7 @@ export class ProductController {
     const product = await this.productService.update(
       getUser(req),
       id,
-      getValidated<ProductInput>(res, 'body'),
+      getValidated<ProductUpdateInput>(res, 'body'),
       req.uploadedImage,
     );
     sendSuccess(res, 200, product, 'Produk berhasil disimpan');
