@@ -1,0 +1,63 @@
+name: Deploy
+
+# Setiap ada perubahan di main: cek kode dulu, lalu (bila lolos) jalankan /srv/xpo/deploy.sh di VPS.
+# Secret di GitHub: VPS_SSH_KEY (kunci privat; di server dibatasi hanya untuk menjalankan deploy.sh).
+# Alamat dan sidik jari server bukan rahasia, jadi ditulis langsung di sini (hasil ssh-keyscan dari server).
+# Bila server diinstal ulang / host key berubah, perbarui VPS_KNOWN_HOSTS di bawah.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Cek frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+      - name: Cek backend
+        working-directory: backend
+        env:
+          DB_NAME: x
+          DB_USER: x
+          DB_PASSWORD: x
+          JWT_SECRET: hanya-untuk-tes-ci-minimal-32-karakter
+        run: |
+          npm ci
+          npx tsc --noEmit
+          npx tsx --test tests/unit/*.test.ts
+
+  deploy:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Jalankan deploy di VPS
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          HOST: 191.222.34.105
+          VPS_KNOWN_HOSTS: 191.222.34.105 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILJKq5SWC0VSy08G0xZh77V39j6UVXzYi3IiHWkgqXI7
+        run: |
+          install -m 700 -d ~/.ssh
+          # tr -d '\r': buang karakter baris Windows yang bisa ikut tersalin ke secret.
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          echo "Sidik jari yang diharapkan:"; ssh-keygen -lf ~/.ssh/known_hosts
+          echo "Sidik jari server saat ini:"; ssh-keyscan -t ed25519 "$HOST" 2>/dev/null | ssh-keygen -lf -
+          ssh-keygen -y -f ~/.ssh/id_deploy >/dev/null || { echo "Isi secret VPS_SSH_KEY bukan kunci privat yang valid."; exit 1; }
+          ssh -i ~/.ssh/id_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes "xpo@$HOST" deploy
