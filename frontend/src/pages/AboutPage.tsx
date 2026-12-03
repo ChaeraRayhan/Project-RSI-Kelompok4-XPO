@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
+import { BrandIcon } from '../components/BrandIcon'
+import type { Brand } from '../components/BrandIcon'
 import { Icon } from '../components/Icon'
 import { Reveal } from '../components/motion/Reveal'
 import { WordReveal } from '../components/motion/WordReveal'
@@ -29,7 +31,7 @@ interface FeatureItem {
 
 interface SocialItem {
   name: string
-  icon: string
+  brand: Brand
   handle: string
   description: string
   cta: string
@@ -64,7 +66,7 @@ const STRENGTHS: FeatureItem[] = [
 const SOCIALS: SocialItem[] = [
   {
     name: 'WhatsApp',
-    icon: 'chat',
+    brand: 'whatsapp',
     handle: SITE.whatsapp.display,
     description: 'Tanya harga, kirim foto yang ingin dicetak, atau cek pesanan Anda.',
     cta: 'Chat Sekarang',
@@ -74,7 +76,7 @@ const SOCIALS: SocialItem[] = [
   },
   {
     name: 'Instagram',
-    icon: 'photo_camera',
+    brand: 'instagram',
     handle: SITE.instagram.handle,
     description: 'Contoh hasil cetak, pigura, dan foto wisuda dari pelanggan kami.',
     cta: 'Follow Instagram',
@@ -84,22 +86,22 @@ const SOCIALS: SocialItem[] = [
   },
   {
     name: 'TikTok',
-    icon: 'videocam',
+    brand: 'tiktok',
     handle: SITE.tiktok.handle,
     description: 'Video singkat proses cetak dan pembuatan pigura di toko.',
     cta: 'Tonton Video',
     href: SITE.tiktok.url,
-    iconClass: 'bg-inverse-surface text-inverse-on-surface',
+    iconClass: 'bg-surface-container text-primary',
     accentClass: 'text-on-surface',
   },
   {
     name: 'Facebook',
-    icon: 'public',
+    brand: 'facebook',
     handle: SITE.facebook.handle,
     description: 'Kabar terbaru dari toko, termasuk perubahan jam buka saat hari libur.',
     cta: 'Kunjungi Laman',
     href: SITE.facebook.url,
-    iconClass: 'bg-secondary-container text-on-secondary-container',
+    iconClass: 'bg-surface-container text-primary',
     accentClass: 'text-secondary',
   },
 ]
@@ -310,7 +312,7 @@ export function AboutPage() {
                     <div
                       className={`mb-4 flex h-12 w-12 items-center justify-center rounded-xl transition-transform group-hover:scale-110 ${social.iconClass}`}
                     >
-                      <Icon name={social.icon} className="text-[28px]" />
+                      <BrandIcon brand={social.brand} className="h-7 w-7" />
                     </div>
                     <h3 className="text-headline-sm text-on-surface">{social.name}</h3>
                     <span className={`mt-0.5 block text-label-sm font-bold ${social.accentClass}`}>

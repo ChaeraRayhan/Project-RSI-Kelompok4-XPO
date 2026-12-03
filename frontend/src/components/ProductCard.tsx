@@ -76,28 +76,29 @@ export function ProductCard({ product, categoryName, onShowDetail, onOrder }: Pr
         </div>
 
         <div className="flex flex-col gap-3 rounded-xl bg-surface-container-low/60 p-3">
-          <div className="flex items-baseline justify-between gap-2">
-            <div>
-              <span className="block text-label-sm text-outline">Harga Pemesanan</span>
-              {product.harga === null ? (
-                <Link to={LOGIN_FOR_PRICE} className="text-label-md font-semibold text-primary hover:underline">
-                  Masuk untuk lihat harga
-                </Link>
-              ) : (
-                <span className="text-headline-md font-extrabold text-primary">
-                  {formatRupiah(product.harga)}
-                </span>
-              )}
+          {/* Label + stok sebaris, harga di baris sendiri supaya "Rp" dan angkanya tidak terpisah. */}
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-label-sm text-outline">Harga Pemesanan</span>
+              <span
+                className={`shrink-0 rounded px-2 py-0.5 text-label-sm ${
+                  lowStock || outOfStock
+                    ? 'bg-error-container/40 font-semibold text-error'
+                    : 'bg-surface-container-high text-secondary'
+                }`}
+              >
+                Stok: {product.stok}
+              </span>
             </div>
-            <span
-              className={`shrink-0 rounded px-2 py-0.5 text-label-sm ${
-                lowStock || outOfStock
-                  ? 'bg-error-container/40 font-semibold text-error'
-                  : 'bg-surface-container-high text-secondary'
-              }`}
-            >
-              Stok: {product.stok}
-            </span>
+            {product.harga === null ? (
+              <Link to={LOGIN_FOR_PRICE} className="text-label-md font-semibold text-primary hover:underline">
+                Masuk untuk lihat harga
+              </Link>
+            ) : (
+              <span className="text-headline-md font-extrabold whitespace-nowrap text-primary">
+                {formatRupiah(product.harga)}
+              </span>
+            )}
           </div>
 
           <div className="grid grid-cols-2 gap-2">

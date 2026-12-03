@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import { Icon } from './Icon'
+import { BrandIcon } from './BrandIcon'
 import { SPRING_SOFT } from '../lib/motion'
 import { WHATSAPP_URL } from '../lib/site'
 
@@ -16,7 +16,7 @@ export function FloatingWhatsAppButton() {
       aria-label="Hubungi kami lewat WhatsApp"
       className="fixed right-6 bottom-6 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-whatsapp text-white press shadow-xl hover:scale-105"
     >
-      <Icon name="chat" className="text-[30px]" />
+      <BrandIcon brand="whatsapp" className="h-8 w-8" />
     </motion.a>
   )
 }
