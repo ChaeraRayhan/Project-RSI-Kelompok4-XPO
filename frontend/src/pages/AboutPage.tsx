@@ -92,7 +92,7 @@ const SOCIALS: SocialItem[] = [
     cta: 'Tonton Video',
     href: SITE.tiktok.url,
     iconClass: 'bg-surface-container text-primary',
-    accentClass: 'text-on-surface',
+    accentClass: 'text-primary',
   },
   {
     name: 'Facebook',
@@ -102,7 +102,7 @@ const SOCIALS: SocialItem[] = [
     cta: 'Kunjungi Laman',
     href: SITE.facebook.url,
     iconClass: 'bg-surface-container text-primary',
-    accentClass: 'text-secondary',
+    accentClass: 'text-primary',
   },
 ]
 
