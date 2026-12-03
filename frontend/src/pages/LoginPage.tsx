@@ -33,14 +33,15 @@ import type { LoginErrors, LoginField, LoginFormValues } from '../lib/validation
  *         (permintaan Naila 26 Nov; pesan backend tetap generik).
  *   ?alasan=diblokir → datang dari keluar paksa karena akun diblokir saat sedang masuk (AuthContext).
  *   422 → errors[{ field, message }] ditempel ke field email / password.
- *   429 ERR-RATE-01 → terlalu banyak percobaan (backend: RATE_LIMIT_LOGIN_MAX per 15 menit, default 10).
+ *   429 ERR-RATE-01 → IP ini sudah 3x gagal login (akun mana pun): tunggu 5 menit; sisa waktu dari detail "sisa_detik".
  *         Tombol Masuk dikunci sebentar + tautan atur ulang kata sandi.
  *   Gagal login → tautan "Lupa kata sandi?" ikut tampil di kotak error.
  *   Jaringan putus / backend mati → pesan "Tidak dapat terhubung ke server".
  */
 
 /** Tombol Masuk dikunci sebentar setelah 429 supaya tidak terus menambah percobaan. */
-const LOGIN_LOCK_SECONDS = 60
+/** Cadangan bila backend tidak mengirim sisa waktu: 5 menit. */
+const LOGIN_LOCK_SECONDS = 5 * 60
 
 export function LoginPage() {
   const location = useLocation()
@@ -54,10 +55,17 @@ export function LoginPage() {
   const [lockSeconds, setLockSeconds] = useState(0)
 
   useEffect(() => {
-    if (lockSeconds <= 0) return
+    if (lockSeconds <= 0) {
+      // Waktu tunggu selesai: pesan dihapus supaya pengguna bisa langsung mencoba lagi.
+      if (errorCode === 'ERR-RATE-01') {
+        setFormError(null)
+        setErrorCode(null)
+      }
+      return
+    }
     const timer = window.setTimeout(() => setLockSeconds((value) => value - 1), 1000)
     return () => window.clearTimeout(timer)
-  }, [lockSeconds])
+  }, [lockSeconds, errorCode])
 
   // Datang dari halaman yang butuh login, mis. /login?redirect=%2Fpemesanan
   const redirectTo = getSafeRedirect(location.search)
@@ -105,8 +113,10 @@ export function LoginPage() {
         const firstField = firstErrorField(LOGIN_FIELD_ORDER, fieldErrors)
         if (firstField) document.getElementById(firstField)?.focus()
       } else if (apiError.code === 'ERR-RATE-01') {
-        setFormError('Terlalu banyak percobaan masuk. Demi keamanan akun, tunggu sekitar 15 menit lalu coba lagi.')
-        setLockSeconds(LOGIN_LOCK_SECONDS)
+        // IP ini sudah 3x gagal login: backend mengirim pesan + sisa waktu (detail "sisa_detik").
+        const sisa = Number(apiError.details.find((detail) => detail.field === 'sisa_detik')?.message)
+        setFormError(apiError.message || 'Terlalu banyak percobaan masuk. Demi keamanan akun, tunggu sekitar 5 menit lalu coba lagi.')
+        setLockSeconds(Number.isFinite(sisa) && sisa > 0 ? sisa : LOGIN_LOCK_SECONDS)
       } else {
         setFormError(apiError.message)
       }
@@ -267,7 +277,9 @@ export function LoginPage() {
                   ) : lockSeconds > 0 ? (
                     <>
                       <Icon name="timer" className="text-[18px]" />
-                      <span>Coba Lagi dalam {lockSeconds} Detik</span>
+                      <span>
+                        Coba Lagi dalam {Math.floor(lockSeconds / 60)}:{String(lockSeconds % 60).padStart(2, '0')}
+                      </span>
                     </>
                   ) : (
                     <>

@@ -8,7 +8,10 @@ import { OrderSteps } from '../components/OrderSteps'
 import { PrintCartPanel } from '../components/PrintCartPanel'
 import { PrintDropzone } from '../components/PrintDropzone'
 import { PrintFileCard } from '../components/PrintFileCard'
+import { useAuth } from '../context/AuthContext'
 import { usePrintCart } from '../context/PrintCartContext'
+import { OperatingHoursNotice } from '../components/OperatingHoursNotice'
+import { isOrderingClosedFor } from '../lib/operatingHours'
 import { useApiData } from '../hooks/useApiData'
 import { catalogApi } from '../lib/api'
 import { formatRupiah } from '../lib/format'
@@ -62,6 +65,7 @@ interface RejectedFile {
 
 export function PrintingPage() {
   const navigate = useNavigate()
+  const { user } = useAuth()
   const location = useLocation()
   const printCart = usePrintCart()
   const categoriesData = useApiData(() => catalogApi.categories(), [])
@@ -76,6 +80,7 @@ export function PrintingPage() {
   const [showAll, setShowAll] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
+  const [isClosedNoticeOpen, setIsClosedNoticeOpen] = useState(false)
 
   // Cabut URL pratinjau draf yang belum masuk keranjang saat halaman ditinggalkan.
   const draftsRef = useRef(drafts)
@@ -488,8 +493,16 @@ export function PrintingPage() {
             total={printCart.total}
             isPersistent={printCart.isPersistent}
             onRemove={printCart.removeJob}
-            onCheckout={() => navigate(ROUTES.orders)}
+            onCheckout={() => {
+              // Di luar jam operasional customer tidak diarahkan ke halaman pesanan.
+              if (isOrderingClosedFor(user?.role)) {
+                setIsClosedNoticeOpen(true)
+                return
+              }
+              navigate(ROUTES.orders)
+            }}
           />
+          <OperatingHoursNotice open={isClosedNoticeOpen} onClose={() => setIsClosedNoticeOpen(false)} />
         </div>
       </div>
     </div>
