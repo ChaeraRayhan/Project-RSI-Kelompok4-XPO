@@ -1,7 +1,7 @@
 /**
  * Subkategori produk ditentukan otomatis dari NAMA produk (keputusan Naila, 3 Des 2026).
  * Aturan yang sama ada di frontend (frontend/src/lib/subcategories.ts) dan di
- * db/07-subkategori-produk.sql; ubah ketiganya bersamaan.
+ * db/07-subkategori-produk.sql, dan repositories/productSubcategorySql.ts; ubah keempatnya bersamaan.
  *
  * - Kategori album (nama kategori mengandung "album"): kata kunci frasa, mis. "album magnetik".
  *   "Album Magnetik Cover DLB" → Album Magnetik (frasa "album magnetik" dicek lebih dulu).

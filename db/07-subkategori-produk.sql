@@ -19,7 +19,8 @@
                       "pas" → Pas  (dicek berurutan, kata utuh)
 
    Jalankan:  sqlcmd -S .\MSSQLSERVER03 -E -C -I -i db\07-subkategori-produk.sql
-   Butuh SQL Server 2017+ (fungsi TRANSLATE).
+   Catatan: walau bagian 2 belum dijalankan, backend sudah mengelompokkan produk lama
+   otomatis dari namanya (repositories/productSubcategorySql.ts). Bagian 2 menyimpannya permanen.
    ========================================================= */
 USE xpo_db;
 GO
@@ -65,7 +66,7 @@ GO
 -- Frame: kata utuh. Tanda baca diganti spasi supaya "double/linen" atau "Pas)" tetap terbaca.
 ;WITH f AS (
     SELECT p.id,
-           N' ' + LOWER(TRANSLATE(p.nama, N'/(),.-+', N'       ')) + N' ' AS kata
+           N' ' + LOWER(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(p.nama, N'/', N' '), N'(', N' '), N')', N' '), N',', N' '), N'.', N' '), N'-', N' '), N'+', N' ')) + N' ' AS kata
     FROM dbo.PRODUCTS p
     JOIN dbo.CATEGORIES c ON c.id = p.category_id
     WHERE p.subkategori IS NULL

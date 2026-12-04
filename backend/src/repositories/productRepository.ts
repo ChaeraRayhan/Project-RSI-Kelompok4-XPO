@@ -2,6 +2,7 @@ import { and, asc, eq, sql } from 'drizzle-orm';
 import { getDb } from '../db/index.ts';
 import { cartItems, categories, orderItems, products } from '../db/schema.ts';
 import type { ProductInput, ProductUpdateInput, ProductListQuery } from '../validators/productValidator.ts';
+import { effectiveSubkategori } from './productSubcategorySql.ts';
 
 export interface ProductListFilter extends ProductListQuery {
   offset: number;
@@ -20,7 +21,8 @@ export class ProductRepository {
       conditions.push(eq(products.categoryId, filter.categoryId));
     }
     if (filter.subkategori) {
-      conditions.push(eq(products.subkategori, filter.subkategori));
+      // Subkategori efektif: isian admin, atau tebakan dari nama produk bila masih kosong.
+      conditions.push(sql`${effectiveSubkategori} = ${filter.subkategori}`);
     }
     const where = conditions.length > 0 ? and(...conditions) : undefined;
 
@@ -29,7 +31,7 @@ export class ProductRepository {
         .select({
           id: products.id,
           categoryId: products.categoryId,
-          subkategori: products.subkategori,
+          subkategori: effectiveSubkategori,
           nama: products.nama,
           deskripsi: products.deskripsi,
           spesifikasi: products.spesifikasi,
@@ -57,7 +59,7 @@ export class ProductRepository {
       .select({
         id: products.id,
         categoryId: products.categoryId,
-        subkategori: products.subkategori,
+        subkategori: effectiveSubkategori,
         nama: products.nama,
         deskripsi: products.deskripsi,
         spesifikasi: products.spesifikasi,
