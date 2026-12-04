@@ -29,7 +29,7 @@ import { ROUTES, SHOPPER_ROLES } from '../lib/navigation'
 import { printServiceForProduct } from '../lib/printing'
 import { scrollToElement, scrollToTop } from '../lib/smoothScroll'
 import { SITE } from '../lib/site'
-import { subcategoriesFor, subcategoryFromSearch } from '../lib/subcategories'
+import { subcategoryFromSearch } from '../lib/subcategories'
 import { useAuth } from '../context/AuthContext'
 import { isOrderingClosedFor, OUTSIDE_OPERATING_HOURS_MESSAGE } from '../lib/operatingHours'
 import { useLoginPrompt } from '../context/LoginPromptContext'
@@ -153,7 +153,6 @@ export function CatalogPage() {
     () => new Map(categories.map((category) => [category.id, category.nama])),
     [categories],
   )
-  const subcategoryOptions = categoryId !== null ? subcategoriesFor(categoryNames.get(categoryId)) : []
 
 
   // Cari & kategori disaring backend; ketersediaan & urutan disaring di browser untuk halaman ini.
@@ -336,47 +335,42 @@ export function CatalogPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 overflow-x-auto pb-2" role="group" aria-label="Filter kategori">
-            <button
-              type="button"
-              onClick={() => chooseCategory(null)}
-              aria-pressed={categoryId === null}
-              className={`${PILL_BASE} ${categoryId === null ? PILL_ACTIVE : PILL_IDLE}`}
-            >
-              Semua Produk
-            </button>
-            {categories.map((category) => (
-              <button
-                key={category.id}
-                type="button"
-                onClick={() => chooseCategory(category.id)}
-                aria-pressed={categoryId === category.id}
-                className={`${PILL_BASE} ${categoryId === category.id ? PILL_ACTIVE : PILL_IDLE}`}
-              >
-                {category.nama}
-              </button>
-            ))}
-          </div>
-
-          {categoryId !== null && subcategoryOptions.length > 0 && (
-            <div className="flex items-center gap-2 overflow-x-auto pb-2" role="group" aria-label="Filter subkategori">
+          {subkategori ? (
+            // Datang dari Portofolio (subkategori dipilih): tanpa tombol filter, cukup keterangan + kembali ke semua produk.
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-surface-container-low px-4 py-3">
+              <p className="text-label-md text-on-surface">
+                {categoryId !== null && categoryNames.get(categoryId) && (
+                  <span className="text-secondary">{categoryNames.get(categoryId)} / </span>
+                )}
+                <strong className="font-semibold text-primary">{subkategori}</strong>
+              </p>
               <button
                 type="button"
-                onClick={() => setSubkategori(null)}
-                aria-pressed={subkategori === null}
-                className={`${PILL_BASE} ${subkategori === null ? PILL_ACTIVE : PILL_IDLE}`}
+                onClick={resetFilters}
+                className="press rounded-xl px-4 py-2 text-label-md text-secondary transition-colors hover:bg-surface-container-high hover:text-primary"
               >
-                Semua {categoryNames.get(categoryId)}
+                Lihat Semua Produk
               </button>
-              {subcategoryOptions.map((option) => (
+            </div>
+          ) : (
+            <div className="flex items-center gap-2 overflow-x-auto pb-2" role="group" aria-label="Filter kategori">
+              <button
+                type="button"
+                onClick={() => chooseCategory(null)}
+                aria-pressed={categoryId === null}
+                className={`${PILL_BASE} ${categoryId === null ? PILL_ACTIVE : PILL_IDLE}`}
+              >
+                Semua Produk
+              </button>
+              {categories.map((category) => (
                 <button
-                  key={option}
+                  key={category.id}
                   type="button"
-                  onClick={() => setSubkategori(option)}
-                  aria-pressed={subkategori === option}
-                  className={`${PILL_BASE} ${subkategori === option ? PILL_ACTIVE : PILL_IDLE}`}
+                  onClick={() => chooseCategory(category.id)}
+                  aria-pressed={categoryId === category.id}
+                  className={`${PILL_BASE} ${categoryId === category.id ? PILL_ACTIVE : PILL_IDLE}`}
                 >
-                  {option}
+                  {category.nama}
                 </button>
               ))}
             </div>

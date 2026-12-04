@@ -4,6 +4,7 @@ import { AuditLogRepository } from '../repositories/auditlogRepository.ts';
 import { MediaRepository } from '../repositories/mediaRepository.ts';
 import { ProductRepository } from '../repositories/productRepository.ts';
 import { buildMeta } from '../utils/response.ts';
+import { resolveSubkategori } from '../utils/productSubcategory.ts';
 import { StorageService } from './storageService.ts';
 import type { AuthUser } from '../utils/jwt.ts';
 import type { UploadedImage } from '../middlewares/upload.ts';
@@ -91,12 +92,23 @@ export class ProductService {
     }
   }
 
-  async create(actor: AuthUser, input: ProductInput, image?: UploadedImage) {
+  /**
+   * Subkategori final: pilihan admin bila sah untuk kategorinya, bila kosong ditebak dari nama produk
+   * (mis. nama mengandung "album magnetik" → Album Magnetik). Kategori tanpa subkategori → null.
+   * Juga memastikan kategori ada (404 bila tidak).
+   */
+  private async withSubkategori<T extends ProductInput>(input: T): Promise<T> {
+    const categoryName = await this.productRepository.findCategoryName(input.categoryId);
+    if (categoryName === undefined) throw new NotFoundError('Kategori tidak ditemukan');
+    return { ...input, subkategori: resolveSubkategori(categoryName, input.nama, input.subkategori) };
+  }
+
+  async create(actor: AuthUser, rawInput: ProductInput, image?: UploadedImage) {
     // TSD #14: gambar wajib pada pembuatan produk.
     if (!image) {
       throw new AppError(422, 'Field wajib atau nilai tidak valid', null, 'ERR-UGP-04');
     }
-    await this.ensureCategoryExists(input.categoryId);
+    const input = await this.withSubkategori(rawInput);
     await this.ensureUniqueName(input.nama);
 
     const fotoKey = this.storageService.productKey(image.ext);
@@ -143,10 +155,10 @@ export class ProductService {
     return this.toDto(product, true);
   }
 
-  async update(actor: AuthUser, id: number, input: ProductUpdateInput, image?: UploadedImage) {
+  async update(actor: AuthUser, id: number, rawInput: ProductUpdateInput, image?: UploadedImage) {
     const before = await this.productRepository.findById(id);
     if (!before || before.status === 'arsip') throw new NotFoundError('Produk tidak ditemukan');
-    await this.ensureCategoryExists(input.categoryId);
+    const input = await this.withSubkategori(rawInput);
     await this.ensureUniqueName(input.nama, id);
 
     let newFotoKey: string | undefined;

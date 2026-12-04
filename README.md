@@ -25,7 +25,7 @@ D:\project-rsi-xpo
 │  ├─ 04-seed-miniworld.sql   data contoh 18 tabel SMBD
 │  ├─ 05-verify.sql           verifikasi skema & data
 │  ├─ 06-audit-append-only.sql audit log tidak bisa diubah/dihapus
-│  ├─ 07-subkategori-produk.sql kolom PRODUCTS.subkategori (Album & Frame)
+│  ├─ 07-subkategori-produk.sql kolom PRODUCTS.subkategori + isi otomatis dari nama produk
 │  └─ backup\                 backup database (sebelum & sesudah migrasi)
 └─ docker-compose.yml   Garage (butuh Docker)
 ```

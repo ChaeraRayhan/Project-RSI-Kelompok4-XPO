@@ -76,6 +76,19 @@ export class ProductRepository {
     return rows[0];
   }
 
+  /** Nama kategori (dipakai untuk menentukan subkategori otomatis); undefined bila kategori tidak ada. */
+  async findCategoryName(categoryId: number): Promise<string | undefined> {
+    const db = await getDb();
+    const rows = await db
+      .select({ nama: categories.nama })
+      .from(categories)
+      .where(eq(categories.id, categoryId))
+      .orderBy(asc(categories.id))
+      .offset(0)
+      .fetch(1);
+    return rows[0]?.nama;
+  }
+
   async categoryExists(categoryId: number) {
     const db = await getDb();
     const rows = await db
