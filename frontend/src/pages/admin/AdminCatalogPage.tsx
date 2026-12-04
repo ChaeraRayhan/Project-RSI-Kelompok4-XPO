@@ -22,7 +22,7 @@ import { adminProductApi } from '../../lib/adminApi'
 import { catalogApi } from '../../lib/api'
 import { toApiError } from '../../lib/errors'
 import { formatRupiah } from '../../lib/format'
-import { subcategoriesFor } from '../../lib/subcategories'
+import { deriveSubcategory, subcategoriesFor } from '../../lib/subcategories'
 import {
   EMPTY_PRODUCT_FORM,
   PRODUCT_FIELD_ORDER,
@@ -131,9 +131,14 @@ export function AdminCatalogPage() {
   function update(field: keyof ProductFormValues, value: string) {
     setValues((current) => {
       const next = { ...current, [field]: value }
-      // Ganti kategori → subkategori lama dikosongkan bila tidak ada di pilihan kategori baru.
-      if (field === 'categoryId' && !subcategoriesFor(categoryName(Number(value))).includes(next.subkategori)) {
-        next.subkategori = ''
+      if (field === 'nama' || field === 'categoryId') {
+        // Subkategori otomatis dari nama produk (mis. "Album Magnetik Full Cover" → Album Magnetik),
+        // selama admin belum memilih sendiri (masih kosong atau masih hasil tebakan sebelumnya).
+        const previousGuess = deriveSubcategory(categoryName(Number(current.categoryId)), current.nama) ?? ''
+        const options = subcategoriesFor(categoryName(Number(next.categoryId)))
+        if (next.subkategori === '' || next.subkategori === previousGuess || !options.includes(next.subkategori)) {
+          next.subkategori = deriveSubcategory(categoryName(Number(next.categoryId)), next.nama) ?? ''
+        }
       }
       return next
     })
@@ -277,6 +282,7 @@ export function AdminCatalogPage() {
                 <tr>
                   <th scope="col" className="px-4 py-3">Produk</th>
                   <th scope="col" className="px-4 py-3">Kategori</th>
+                  <th scope="col" className="px-4 py-3">Subkategori</th>
                   <th scope="col" className="px-4 py-3 text-right">Harga</th>
                   <th scope="col" className="px-4 py-3 text-right">Stok</th>
                   <th scope="col" className="px-4 py-3">Deskripsi</th>
@@ -286,19 +292,19 @@ export function AdminCatalogPage() {
               <tbody>
                 {products.isLoading && !products.data ? (
                   <tr>
-                    <td colSpan={6} className="px-4 py-8 text-center text-on-surface-variant">
+                    <td colSpan={7} className="px-4 py-8 text-center text-on-surface-variant">
                       Memuat produk…
                     </td>
                   </tr>
                 ) : products.error ? (
                   <tr>
-                    <td colSpan={6} className="px-4 py-6">
+                    <td colSpan={7} className="px-4 py-6">
                       <FormFeedback error={products.error} />
                     </td>
                   </tr>
                 ) : list.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-4 py-8 text-center text-on-surface-variant">
+                    <td colSpan={7} className="px-4 py-8 text-center text-on-surface-variant">
                       {debouncedSearch || categoryFilter ? 'Tidak ada produk yang cocok.' : 'Belum ada produk. Tekan "Tambah Produk".'}
                     </td>
                   </tr>
@@ -328,10 +334,9 @@ export function AdminCatalogPage() {
                           <span className="font-semibold text-on-surface">{product.nama}</span>
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-on-surface">
-                        {categoryName(product.categoryId)}
-                        {product.subkategori && <span className="block text-body-sm text-on-surface-variant">{product.subkategori}</span>}
-                      </td>
+                      <td className="px-4 py-3 text-on-surface">{categoryName(product.categoryId)}</td>
+                      {/* Kategori tanpa subkategori (Cetak Foto, Stiker, Pas Foto) → tampil nama kategorinya. */}
+                      <td className="px-4 py-3 text-on-surface">{product.subkategori ?? categoryName(product.categoryId)}</td>
                       <td className="px-4 py-3 text-right text-on-surface">{product.harga !== null ? formatRupiah(product.harga) : '—'}</td>
                       <td className="px-4 py-3 text-right">
                         <span
@@ -450,7 +455,7 @@ export function AdminCatalogPage() {
                   id="produk-subkategori"
                   label="Subkategori *"
                   error={errors.subkategori}
-                  hint="Menentukan di kartu mana produk ini muncul pada halaman Portofolio dan filter Katalog."
+                  hint="Terisi otomatis dari nama produk bila ada kata kuncinya (mis. 'album magnetik', 'linen'); bisa diganti."
                 >
                   <select
                     id="produk-subkategori"
