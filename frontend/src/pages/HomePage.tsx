@@ -34,7 +34,7 @@ const FEATURE_BADGES = [
 
 const STATS = [
   { value: '5+', label: 'Tahun Melayani Salatiga', note: 'Di Jl. Imam Bonjol, Salatiga' },
-  { value: '6', label: 'Hari Buka Seminggu', note: 'Senin–Sabtu, 09.00–18.00 WIB' },
+  { value: '6', label: 'Hari Operasional', note: 'Senin–Sabtu, 09.00–18.00 WIB' },
   { value: '3', label: 'Langkah Pesan Online', note: 'Pilih produk, unggah foto, bayar' },
   { value: '2', label: 'Cara Ambil Pesanan', note: 'Ambil di toko atau dikirim' },
 ]
@@ -69,7 +69,7 @@ const REASONS = [
   },
   {
     icon: 'sentiment_very_satisfied',
-    title: 'Mudah Ditanya',
+    title: 'Layanan Konsultasi Mudah',
     description:
       'Bingung memilih ukuran cetak atau pigura? Tanyakan langsung di toko atau lewat WhatsApp.',
     highlight: 'Tanya lewat WhatsApp',
